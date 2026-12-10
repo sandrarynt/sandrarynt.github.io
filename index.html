@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<title>Muki talvel Hiiumaal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style>
+:root {
+  --ink: #2b2340;
+  --sun: #ffd23f;
+  --car: #ff5a4e;
+  --paper: #fff8e1;
+  --sky-accent: #52c8ff;
+  --mint: #8af5c8;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #2b2340;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #2b2340;
+}
+html, body {
+  height: 100%;
+  margin: 0;
+  background: #070c24;
+  color: var(--ink);
+  font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", system-ui, sans-serif;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+canvas#c {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: env(safe-area-inset-top, 0px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 19px;
+  font-weight: 900;
+  pointer-events: none;
+  z-index: 3;
+}
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#hud span.pill {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 2px 10px;
+  box-shadow: 2px 2px 0 var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#hud span.flight-pill {
+  background: linear-gradient(90deg, #ffe270 0%, #8de5ff 100%);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 2px 10px;
+  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flight-bar-wrap {
+  width: 64px;
+  height: 10px;
+  background: rgba(43, 35, 64, 0.2);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+}
+.flight-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff7a45, #ffd23f, #4fd8ff);
+  transition: width 0.08s linear;
+}
+#hud button {
+  pointer-events: auto;
+  font-size: 16px;
+  padding: 2px 10px;
+  margin: 0;
+  border-width: 3px;
+  box-shadow: 2px 2px 0 var(--ink);
+  border-radius: 14px;
+}
+#hud button.descend-btn {
+  background: #8de5ff;
+  font-size: 14px;
+  padding: 3px 10px;
+}
+#pad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  pointer-events: none;
+}
+#pad button {
+  pointer-events: auto;
+  width: 42vw;
+  max-width: 200px;
+  height: 78px;
+  font-size: 40px;
+  line-height: 1;
+  padding: 0;
+}
+.ov {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 5;
+  background: rgba(10, 14, 38, 0.48);
+}
+.box {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 20px 18px;
+  max-width: 420px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  max-height: 92vh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.shop-box {
+  max-width: 450px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  color: var(--car);
+  -webkit-text-stroke: 1px var(--ink);
+}
+h2 {
+  margin: 12px 0 6px;
+  font-size: 16px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px dashed rgba(43, 35, 64, 0.22);
+  padding-bottom: 3px;
+}
+.sec-tag {
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(43, 35, 64, 0.08);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+p {
+  margin: 0 0 12px;
+  line-height: 1.4;
+  font-size: 15px;
+}
+button {
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--sun);
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 9px 22px;
+  touch-action: manipulation;
+  margin: 4px;
+  cursor: pointer;
+}
+button:active, button.on {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+button:disabled {
+  background: #d7e4cf;
+  color: rgba(43, 35, 64, 0.55);
+  cursor: default;
+  transform: none;
+  box-shadow: 2px 2px 0 rgba(43, 35, 64, 0.45);
+}
+button:focus-visible {
+  outline: 3px solid var(--car);
+  outline-offset: 3px;
+}
+button.alt {
+  background: #bfe9ff;
+}
+button.sel {
+  background: #ff9fc8;
+}
+button.mint {
+  background: var(--mint);
+}
+button.mini {
+  font-size: 13px;
+  padding: 4px 9px;
+  border-width: 2.5px;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 var(--ink);
+  margin: 2px;
+}
+.preview-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 8px;
+}
+#pv {
+  width: 176px;
+  height: 176px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: #0c173d;
+  display: block;
+  margin: 0 auto 6px;
+  cursor: grab;
+  touch-action: none;
+}
+#pv:active {
+  cursor: grabbing;
+}
+.pv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.bank-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-weight: 900;
+  font-size: 17px;
+}
+.shop-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.shop-tabs button {
+  font-size: 16px;
+  padding: 6px 14px;
+  border-width: 3px;
+  box-shadow: 3px 3px 0 var(--ink);
+  margin: 2px;
+}
+.try-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: linear-gradient(90deg, rgba(141, 229, 255, 0.45), rgba(255, 210, 63, 0.38));
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: left;
+}
+.try-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  background: #8de5ff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 7px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.shop-toast {
+  min-height: 22px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #3a2d5c;
+  background: rgba(255, 210, 63, 0.25);
+  border-radius: 12px;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 5px 8px;
+  margin: 4px 0;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.55);
+  transition: background 0.12s ease, transform 0.12s ease;
+  cursor: pointer;
+}
+.row.is-worn {
+  background: rgba(255, 159, 200, 0.26);
+  border-color: var(--ink);
+}
+.row.is-trying {
+  background: rgba(141, 229, 255, 0.36);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px #4fd8ff;
+}
+.item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.item-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.row button {
+  font-size: 14px;
+  padding: 5px 10px;
+  border-width: 3px;
+  box-shadow: 2px 2px 0 var(--ink);
+  margin: 0;
+  white-space: nowrap;
+}
+.row button.mini {
+  font-size: 12.5px;
+  padding: 4px 8px;
+  border-width: 2.5px;
+}
+.sw {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+.hide {
+  display: none !important;
+}
+</style>
+</head>
+<body>
+<!-- Peamine talvine Hiiumaa ja kosmose lõuend -->
+<canvas id="c"></canvas>
+
+<!-- Ülemine HUD -->
+<div id="hud">
+  <div class="hud-group">
+    <span class="pill" id="dist">0 m</span>
+    <span class="pill" id="giftEl">🎁 0</span>
+  </div>
+  <div class="hud-group">
+    <span class="flight-pill hide" id="flightHud">
+      <span id="flightLabel">🚀 Lend</span>
+      <span class="flight-bar-wrap"><span class="flight-bar-fill" id="flightBar"></span></span>
+    </span>
+    <button type="button" class="descend-btn hide" id="descendBtn">❄️ Lasku teele</button>
+    <button type="button" id="soundBtn" aria-label="Heli">🔊</button>
+    <button type="button" id="pb" aria-label="Peatus">⏸</button>
+  </div>
+</div>
+
+<!-- Radade puutenupud -->
+<div id="pad">
+  <button type="button" id="bl" aria-label="Vaheta rada vasakule">◀</button>
+  <button type="button" id="br" aria-label="Vaheta rada paremale">▶</button>
+</div>
+
+<!-- Algus- ja lõpuekraan -->
+<div class="ov" id="ov">
+  <div class="box">
+    <h1 id="t">Muki talvel Hiiumaal</h1>
+    <p id="m">Hiiumaal sajab lund ja säravad jõulutuled! Nopi ⚡ lendamisvõime tähti, et tõusta kosmosesse mängima, kogu kingitusi ja naase turvaliselt lumisele teele.</p>
+    <button type="button" id="go">Sõida!</button><br>
+    <button type="button" id="shopA" class="alt">🛍️ Pood</button>
+  </div>
+</div>
+
+<!-- Pausiekraan -->
+<div class="ov hide" id="pz">
+  <div class="box">
+    <h1>Peatus</h1>
+    <p>Puhka või käi poes. Sõit ja lend jätkuvad sealt, kus pooleli jäi.</p>
+    <button type="button" id="resume">Jätka sõitu</button><br>
+    <button type="button" id="shopB" class="alt">🛍️ Pood</button><br>
+    <button type="button" id="endB">Lõpeta sõit</button>
+  </div>
+</div>
+
+<!-- Poe ekraan -->
+<div class="ov hide" id="shop">
+  <div class="box shop-box">
+    <h1>Pood</h1>
+    <div class="preview-stage">
+      <canvas id="pv" width="352" height="352" title="Lohista, et pöörata"></canvas>
+      <div class="pv-controls">
+        <button type="button" class="mini alt" id="pvEnvBtn">🌌 Taust: Auto</button>
+        <button type="button" class="mini mint" id="pvBest">✨ Parim selga</button>
+        <button type="button" class="mini" id="bonusGiftBtn">+5 🎁 Proovipakk</button>
+      </div>
+    </div>
+    <div class="bank-banner">
+      <span id="bank">Sul on 0 🎁</span>
+    </div>
+    <div class="shop-tabs">
+      <button type="button" id="tabDog" class="sel">🐶 Koer</button>
+      <button type="button" id="tabCar">🚙 Sõiduk</button>
+      <button type="button" id="tabSpace">🚀 Kosmos</button>
+    </div>
+    <div class="try-bar hide" id="tryBar">
+      <span id="tryBarText">🧪 Proovis: 0 eset</span>
+      <div>
+        <button type="button" class="mini mint" id="buyTriedBtn">Osta ja jäta</button>
+        <button type="button" class="mini alt" id="clearTryBtn">Tühista proov</button>
+      </div>
+    </div>
+    <div class="shop-toast" id="shopToast">Vajuta "Proovi" või real, et enne ostmist eset selga proovida!</div>
+    <div id="list"></div>
+    <button type="button" id="back">Tagasi</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Turvaline DOM-i abifunktsioon
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('c');
+  var ctx = cv.getContext('2d');
+  var pvCv = $('pv');
+  var pvCtx = pvCv.getContext('2d');
+  var distEl = $('dist');
+  var giftEl = $('giftEl');
+  var flightHud = $('flightHud');
+  var flightLabel = $('flightLabel');
+  var flightBar = $('flightBar');
+  var descendBtn = $('descendBtn');
+  var soundBtn = $('soundBtn');
+  var shopToast = $('shopToast');
+  var tEl = $('t');
+  var mEl = $('m');
+  var goBtn = $('go');
+
+  var SCREENS = ['ov', 'pz', 'shop'];
+  function show(id) {
+    SCREENS.forEach(function (s) {
+      $(s).classList.toggle('hide', s !== id);
+    });
+    if (id !== 'shop') {
+      pvEnvOverride = null;
+    }
+  }
+
+  // Lihtne süntesaator-helisüsteem (Web Audio API)
+  var soundEnabled = true;
+  var audioCtx = null;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playTone(freq, endFreq, duration, type, gainVal) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      var osc = ac.createOscillator();
+      var gain = ac.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(gainVal || 0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    } catch (e) {}
+  }
+
+  var sfx = {
+    steer: function () { playTone(260, 320, 0.06, 'sine', 0.04); },
+    gift: function () {
+      playTone(587, 880, 0.12, 'triangle', 0.08);
+      setTimeout(function () { playTone(880, 1174, 0.14, 'sine', 0.07); }, 65);
+    },
+    launch: function () {
+      playTone(190, 740, 0.42, 'sawtooth', 0.07);
+    },
+    land: function () {
+      playTone(420, 150, 0.25, 'triangle', 0.07);
+    },
+    hit: function () {
+      playTone(165, 62, 0.28, 'sawtooth', 0.11);
+    },
+    buy: function () {
+      playTone(523, 659, 0.1, 'triangle', 0.08);
+      setTimeout(function () { playTone(784, 1046, 0.16, 'triangle', 0.08); }, 80);
+    },
+    equip: function () {
+      playTone(440, 554, 0.08, 'sine', 0.06);
+    }
+  };
+
+  function ld(k, d) {
+    try {
+      var v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : d;
+    } catch (e) {
+      return d;
+    }
+  }
+  function sv(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {}
+  }
+
+  soundEnabled = ld('muki-sound', true) !== false;
+  function updateSoundBtn() {
+    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    soundBtn.setAttribute('aria-label', soundEnabled ? 'Vaigista heli' : 'Lülita heli sisse');
+  }
+  updateSoundBtn();
+  soundBtn.addEventListener('click', function () {
+    soundEnabled = !soundEnabled;
+    sv('muki-sound', soundEnabled);
+    updateSoundBtn();
+    if (soundEnabled) sfx.equip();
+  });
+
+  // Visuaalsed konstandid ja perspektiiviparameetrid
+  var INK = '#2b2340';
+  var Z0 = 400;
+  var FAR = 3200;
+  var LW = 3;
+  var LANES = [-0.667, 0, 0.667];
+  var GC = ['#ff5a9d', '#3f8cff', '#2fb86b', '#ffd23f', '#a07be0'];
+
+  var W, H, dpr, hz, carY, rw;
+  var obs = [], deco = [], parts = [], spaceItems = [], spaceDust = [];
+  var dist = 0, speed = 560, spawn = 1.0, off = 0, roadScroll = 0;
+  var running = false, paused = false, raf = 0, last = 0, t0 = 0;
+  var carLat = 0, vel = 0, lane = 1, target = 0;
+  var best = 0, gifts = 0, runGifts = 0;
+  var swX = 0, sw0 = false, from = 'ov', tab = 'dog';
+  var pvYaw = 0, pvDrag = false, pvLastX = 0;
+  var pvEnvOverride = null; // null = automaatne, 'ground' = Hiiumaa, 'space' = Kosmos
+
+  // Lennu ja kosmosetsükli olekud:
+  // 'ground' | 'takeoff' | 'space' | 'landing'
+  var flightPhase = 'ground';
+  var flightAltitude = 0;
+  var flightEnergy = 0;
+  var baseMaxFlightEnergy = 11.5;
+  var maxFlightEnergy = 11.5;
+  var spaceTimer = 0;
+  var spaceSpawn = 0.7;
+  var lastFreeLane = 1;
+  var lastSpaceFreeLane = 1;
+  var lastStarDist = -220;
+  var starCooldown = 0;
+  var launchPadPending = false;
+  var launchProgress = 0;
+  var invulnTimer = 0;
+
+  best = ld('muki-best', 0);
+  gifts = ld('muki-gifts', ld('muki-coins', 0));
+  var own = Object.assign(
+    {
+      'hat:none': 1,
+      'scarf:blue': 1,
+      'carc:italia': 1,
+      'acc:none': 1,
+      'trail:standard': 1,
+      'aura:none': 1,
+      'boost:none': 1
+    },
+    ld('muki-own', {})
+  );
+  var eq = Object.assign(
+    {
+      hat: 'hat:none',
+      scarf: 'scarf:blue',
+      carc: 'carc:italia',
+      acc: 'acc:none',
+      trail: 'trail:standard',
+      aura: 'aura:none',
+      boost: 'boost:none'
+    },
+    ld('muki-eq', {})
+  );
+  if (!own['carc:italia']) own['carc:italia'] = 1;
+  if (!eq.carc || eq.carc === 'carc:r8' || eq.carc === 'carc:red') eq.carc = 'carc:italia';
+
+  // Ajutise proovimise olek (null = pole parasjagu proovimises)
+  var tryOn = {
+    hat: null,
+    scarf: null,
+    carc: null,
+    acc: null,
+    trail: null,
+    aura: null,
+    boost: null
+  };
+
+  function clearTryOn() {
+    Object.keys(tryOn).forEach(function (k) { tryOn[k] = null; });
+  }
+
+  function findItemById(id) {
+    if (!id) return null;
+    for (var i = 0; i < ITEMS.length; i++) {
+      if (ITEMS[i].id === id) return ITEMS[i];
+    }
+    return null;
+  }
+
+  // Aktiivne varustus: eelistab ajutist proovimist, kui see on aktiivne
+  function activeEq() {
+    return {
+      hat: tryOn.hat || eq.hat,
+      scarf: tryOn.scarf || eq.scarf,
+      carc: tryOn.carc || eq.carc,
+      acc: tryOn.acc || eq.acc,
+      trail: tryOn.trail || eq.trail,
+      aura: tryOn.aura || eq.aura,
+      boost: tryOn.boost || eq.boost
+    };
+  }
+
+  var ITEMS = [
+    // Koer - Mütsid
+    { id: 'hat:none', slot: 'hat', name: 'Ilma mütsita', price: 0, tip: 'Vaba tuul Muki kõrvadele' },
+    { id: 'hat:party', slot: 'hat', name: 'Peomüts', price: 15, tip: 'Pidulikud kuldsed täpid' },
+    { id: 'hat:pilot', slot: 'hat', name: 'Piloodimüts', price: 25, tip: 'Nahast klapid ja kaitseprillid' },
+    { id: 'hat:cowboy', slot: 'hat', name: 'Kaubojimüts', price: 30, tip: 'Lai serv lumetuiskude vastu' },
+    { id: 'hat:crown', slot: 'hat', name: 'Kroon', price: 50, tip: 'Hiiumaa talvekuninga kroon' },
+    { id: 'hat:sunglasses', slot: 'hat', name: 'Stiilsed päikeseprillid', price: 22, tip: 'Tumedad klaasid särava lume ja tähtede jaoks' },
+    { id: 'hat:astronaut', slot: 'hat', name: 'Kosmonaudi kiiver', price: 45, tip: 'Klaaskuppel +2.0s lennuenergiat' },
+
+    // Koer - Sallid
+    { id: 'scarf:blue', slot: 'scarf', name: 'Sinine sall', price: 0, tip: 'Klassikaline talvesall' },
+    { id: 'scarf:red', slot: 'scarf', name: 'Punane sall', price: 10, tip: 'Soe jõulupunane kangas' },
+    { id: 'scarf:gold', slot: 'scarf', name: 'Kuldne sall', price: 35, tip: 'Särav kuldne siid' },
+    { id: 'scarf:rainbow', slot: 'scarf', name: 'Vikerkaaresall', price: 40, tip: 'Kuuevärviline tuulelipp' },
+    { id: 'scarf:nebula', slot: 'scarf', name: 'Virmalise udu-sall', price: 48, tip: 'Helendav kosmosekangas +1 🎁 kosmoses' },
+
+    // Sõiduk - Värvid
+    { id: 'carc:italia', slot: 'carc', name: 'Lumekabiin (Kreemvalge)', price: 0, hex: '#fff5dc', tip: 'Lumekatus ja talvine põhivarustus' },
+    { id: 'carc:rosso', slot: 'carc', name: 'Maastur (Punane)', price: 10, hex: '#e63946', tip: 'Erkpunane talvemaastur' },
+    { id: 'carc:azzurro', slot: 'carc', name: 'Maastur (Jääsinine)', price: 10, hex: '#4ea8de', tip: 'Põhjamaine jäätoon' },
+    { id: 'carc:pistachio', slot: 'carc', name: 'Maastur (Kuuseroheline)', price: 15, hex: '#49a078', tip: 'Hiiumaa metsade toon' },
+    { id: 'carc:limoncello', slot: 'carc', name: 'Maastur (Päikesekollane)', price: 15, hex: '#ffd166', tip: 'Särav talvepäike' },
+    { id: 'carc:rosa', slot: 'carc', name: 'Maastur (Marjaroosa)', price: 20, hex: '#ff8fab', tip: 'Rõõmus ja silmapaistev' },
+    { id: 'carc:viola', slot: 'carc', name: 'Maastur (Virmalise-lilla)', price: 20, hex: '#9d4edd', tip: 'Öötaevast inspireeritud' },
+
+    // Sõiduk - Lisad
+    { id: 'acc:none', slot: 'acc', name: 'Ilma lisadeta', price: 0, tip: 'Puhas maasturi kuju' },
+    { id: 'acc:flag', slot: 'acc', name: 'Eesti lipp', price: 15, tip: 'Sinimustvalge lipp katusel' },
+    { id: 'acc:spoiler', slot: 'acc', name: 'Katusetiib', price: 20, tip: 'Sportlik tagatiib' },
+    { id: 'acc:stripes', slot: 'acc', name: 'Rallitriibud', price: 25, tip: 'Kiired võidusõidutriibud' },
+    { id: 'acc:thruster', slot: 'acc', name: 'Kosmose-reaktiivplokk', price: 38, tip: 'Lisadüüsid +1.5s lennuenergiat ja kiirem start' },
+
+    // Kosmos - Reaktiivjälg
+    { id: 'trail:standard', slot: 'trail', name: 'Kuld-oranž leek', price: 0, hex: '#ff8a1f', tip: 'Klassikaline reaktiivleek' },
+    { id: 'trail:plasma', slot: 'trail', name: 'Neoon-plasma jälg', price: 24, hex: '#4fd8ff', tip: 'Särav sinine kosmosevoog' },
+    { id: 'trail:rainbow', slot: 'trail', name: 'Vikerkaare-rakettjälg', price: 36, tip: 'Värviline tähesaba lennul' },
+
+    // Kosmos - Sära / Aura
+    { id: 'aura:none', slot: 'aura', name: 'Ilma lisasärata', price: 0, tip: 'Tavaline lennukuma' },
+    { id: 'aura:starburst', slot: 'aura', name: 'Tähesädemete kroon', price: 28, hex: '#ffd23f', tip: 'Tiirlevad tähekesed Muki ümber' },
+    { id: 'aura:aurora', slot: 'aura', name: 'Virmalise kaitsekuma', price: 42, hex: '#5effb1', tip: 'Roheline ja lilla kosmiline väli' },
+
+    // Kosmos - Lenduvõimendid
+    { id: 'boost:none', slot: 'boost', name: 'Standardpaak', price: 0, tip: 'Tavaline lennuenergia (11.5s)' },
+    { id: 'boost:turbo', slot: 'boost', name: 'Turbo-kütusepaak', price: 32, tip: '+3.0s lennuenergiat ja kiirem tõus' },
+    { id: 'boost:starlight', slot: 'boost', name: 'Tähevalguse reaktor', price: 55, tip: '+5.0s lennuenergiat, kiirem start ja +1 🎁' }
+  ];
+
+  var HEAD = {
+    hat: 'Mütsid',
+    scarf: 'Sallid',
+    carc: 'Sõiduki värv',
+    acc: 'Sõiduki lisad',
+    trail: 'Reaktiivjälg',
+    aura: 'Kosmose-sära',
+    boost: 'Stardi- ja lennuvõimendi'
+  };
+
+  var CARHEX = {};
+  ITEMS.forEach(function (i) { if (i.hex) CARHEX[i.id] = i.hex; });
+  function carHex() {
+    var id = activeEq().carc;
+    return CARHEX[id] || '#fff5dc';
+  }
+
+  function getActivePerks() {
+    var curEq = activeEq();
+    var extraEnergy = 0;
+    var takeoffMult = 1.0;
+    var spaceBonusGifts = 0;
+    var trailStyle = curEq.trail || 'trail:standard';
+    var auraStyle = curEq.aura || 'aura:none';
+
+    if (curEq.boost === 'boost:turbo') {
+      extraEnergy += 3.0;
+      takeoffMult = 1.25;
+    } else if (curEq.boost === 'boost:starlight') {
+      extraEnergy += 5.0;
+      takeoffMult = 1.35;
+      spaceBonusGifts += 1;
+    }
+
+    if (curEq.hat === 'hat:astronaut') {
+      extraEnergy += 2.0;
+    }
+    if (curEq.scarf === 'scarf:nebula') {
+      spaceBonusGifts += 1;
+    }
+    if (curEq.acc === 'acc:thruster') {
+      extraEnergy += 1.5;
+      takeoffMult *= 1.15;
+    }
+
+    return {
+      maxEnergy: baseMaxFlightEnergy + extraEnergy,
+      takeoffMult: takeoffMult,
+      spaceBonusGifts: spaceBonusGifts,
+      trailStyle: trailStyle,
+      auraStyle: auraStyle
+    };
+  }
+
+  function refreshMaxEnergy() {
+    var perks = getActivePerks();
+    var prevMax = maxFlightEnergy;
+    maxFlightEnergy = perks.maxEnergy;
+    if (maxFlightEnergy > prevMax && flightPhase !== 'ground') {
+      flightEnergy = Math.min(maxFlightEnergy, flightEnergy + (maxFlightEnergy - prevMax));
+    } else if (flightEnergy > maxFlightEnergy) {
+      flightEnergy = maxFlightEnergy;
+    }
+  }
+
+  function saveG() {
+    sv('muki-gifts', gifts);
+    giftEl.textContent = '🎁 ' + gifts;
+  }
+  giftEl.textContent = '🎁 ' + gifts;
+
+  function updateFlightHud() {
+    if (flightPhase === 'ground') {
+      flightHud.classList.add('hide');
+      descendBtn.classList.add('hide');
+      return;
+    }
+    flightHud.classList.remove('hide');
+    descendBtn.classList.toggle('hide', flightPhase === 'landing');
+    if (flightPhase === 'takeoff') {
+      flightLabel.textContent = '🚀 Tõus kosmosesse';
+    } else if (flightPhase === 'space') {
+      flightLabel.textContent = '🌌 Kosmoses';
+    } else if (flightPhase === 'landing') {
+      flightLabel.textContent = '❄️ Maandumine';
+    }
+    var ratio = maxFlightEnergy > 0 ? Math.max(0, Math.min(1, flightEnergy / maxFlightEnergy)) : 0;
+    flightBar.style.width = (ratio * 100).toFixed(1) + '%';
+  }
+
+  // Vahelduvad sirged lõigud ja sujuvad kurvid Hiiumaa teel
+  var ROAD_SEGMENTS = [
+    { type: 'straight', len: 14500, dir: 0, amp: 0 },
+    { type: 'curve',    len: 10500, dir: 1, amp: 0.42 },
+    { type: 'straight', len: 15500, dir: 0, amp: 0 },
+    { type: 'curve',    len: 11500, dir: -1, amp: 0.46 },
+    { type: 'straight', len: 14000, dir: 0, amp: 0 },
+    { type: 'curve',    len: 11000, dir: 1, amp: 0.38 },
+    { type: 'straight', len: 16500, dir: 0, amp: 0 },
+    { type: 'curve',    len: 12000, dir: -1, amp: 0.44 }
+  ];
+  var TOTAL_SEGMENT_LEN = ROAD_SEGMENTS.reduce(function (acc, s) { return acc + s.len; }, 0);
+
+  function smoothBell01(t) {
+    var clamped = Math.max(0, Math.min(1, t));
+    return 0.5 - 0.5 * Math.cos(Math.PI * 2 * clamped);
+  }
+
+  function curvatureAtWorldPos(pos) {
+    var m = ((pos % TOTAL_SEGMENT_LEN) + TOTAL_SEGMENT_LEN) % TOTAL_SEGMENT_LEN;
+    var cursor = 0;
+    for (var i = 0; i < ROAD_SEGMENTS.length; i++) {
+      var seg = ROAD_SEGMENTS[i];
+      if (m < cursor + seg.len) {
+        if (seg.type === 'straight' || seg.dir === 0) return 0;
+        var localT = (m - cursor) / seg.len;
+        return seg.dir * seg.amp * smoothBell01(localT);
+      }
+      cursor += seg.len;
+    }
+    return 0;
+  }
+
+  function integrateBendAlongDepth(zd, basePos) {
+    if (zd <= 0 || !rw) return 0;
+    var p0 = basePos !== undefined ? basePos : roadPos;
+    var steps = Math.max(8, Math.min(44, Math.ceil(zd / 85)));
+    var h = zd / steps;
+    var sum = 0;
+    var prevC = curvatureAtWorldPos(p0);
+    for (var i = 1; i <= steps; i++) {
+      var currC = curvatureAtWorldPos(p0 + i * h);
+      var avgC = 0.5 * (prevC + currC);
+      sum += avgC * (h / Z0);
+      prevC = currC;
+    }
+    return sum * rw * 0.62;
+  }
+
+  var roadPos = 2200;
+  var currentCurve = 0;
+  var curvePullLat = 0;
+
+  function roadBendOffset(s) {
+    if (s <= 0.001) return 0;
+    var zd = Z0 * (1 / s - 1);
+    return integrateBendAlongDepth(zd, roadPos);
+  }
+
+  // Lõuendi skaleerimine vastavalt ekraanile ja seadme pikslitihedusele
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.max(1, Math.floor(W * dpr));
+    cv.height = Math.max(1, Math.floor(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hz = H * 0.36;
+    carY = Math.min(H * 0.76, H - 190);
+    rw = Math.min(W * 0.55, 360);
+    if (carY < hz + 60) carY = hz + 60;
+    if (!running) drawAll();
+  }
+  window.addEventListener('resize', resize);
+
+  // Radade vahetamine (vasakule / paremale)
+  function step(d) {
+    if (!running) return;
+    var nextLane = Math.max(0, Math.min(2, lane + d));
+    if (nextLane !== lane) {
+      lane = nextLane;
+      target = LANES[lane];
+      sfx.steer();
+    }
+  }
+
+  function hold(btn, d) {
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      step(d);
+      btn.classList.add('on');
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) {
+      btn.addEventListener(n, function () { btn.classList.remove('on'); });
+    });
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  hold($('bl'), -1);
+  hold($('br'), 1);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.repeat) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      step(-1);
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      step(1);
+    } else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (running) pause();
+      else if (paused) resume();
+    }
+  });
+
+  cv.addEventListener('pointerdown', function (e) {
+    sw0 = true;
+    swX = e.clientX;
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!sw0) return;
+    var dx = e.clientX - swX;
+    if (Math.abs(dx) > 36) {
+      step(dx > 0 ? 1 : -1);
+      swX = e.clientX;
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) {
+    cv.addEventListener(n, function () { sw0 = false; });
+  });
+
+  function triggerFlightSequence() {
+    refreshMaxEnergy();
+    if (flightPhase === 'space' || flightPhase === 'takeoff') {
+      flightEnergy = Math.min(maxFlightEnergy, flightEnergy + 5.5);
+      updateFlightHud();
+      sfx.gift();
+      return;
+    }
+    launchPadPending = false;
+    launchProgress = 0;
+    flightPhase = 'takeoff';
+    flightEnergy = maxFlightEnergy;
+    spaceTimer = 0;
+    spaceSpawn = 0.55;
+    spaceItems = [];
+    updateFlightHud();
+    sfx.launch();
+    spawnBurst(W / 2 + carLat * rw, carY - 20, '#8de5ff', 24);
+  }
+
+  function beginDescentToRoad() {
+    if (flightPhase === 'landing' || flightPhase === 'ground') return;
+    flightPhase = 'landing';
+    flightEnergy = 0;
+    spaceItems = [];
+    obs = obs.filter(function (o) {
+      return !(o.t !== 4 && o.t !== 5 && o.t !== 6 && o.zd < 700 && Math.abs(o.lat - carLat) < 0.45);
+    });
+    updateFlightHud();
+    sfx.land();
+  }
+
+  descendBtn.addEventListener('click', function () {
+    if (running) beginDescentToRoad();
+  });
+
+  function spawnBurst(x, y, color, count) {
+    var k = rw / 190;
+    for (var i = 0; i < count; i++) {
+      var ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      var spd = (60 + Math.random() * 150) * k;
+      parts.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 30 * k,
+        life: 0.65 + Math.random() * 0.3,
+        maxLife: 0.9,
+        r: (4 + Math.random() * 5) * k,
+        color: color || '#ffffff'
+      });
+    }
+  }
+
+  function mkDeco(zd) {
+    var r = Math.random();
+    var s = Math.random() < 0.5 ? -1 : 1;
+    var k, lat;
+    if (r < 0.34) { k = 0; lat = s * (1.35 + Math.random() * 1.0); }
+    else if (r < 0.46) { k = 1; lat = s * (1.3 + Math.random() * 0.9); }
+    else if (r < 0.64) { k = 2; lat = s * 1.2; }
+    else if (r < 0.8) { k = 3; lat = s * (1.25 + Math.random() * 0.9); }
+    else if (r < 0.86) { k = 4; lat = s * (1.9 + Math.random() * 0.4); }
+    else if (r < 0.9) { k = 5; lat = 2.0 + Math.random() * 0.3; }
+    else { k = 6; lat = s * (1.35 + Math.random() * 0.3); }
+    return { lat: lat, zd: zd, k: k, c: Math.floor(Math.random() * 3), dec: true };
+  }
+
+  function seedDeco() {
+    deco = [];
+    for (var i = 0; i < 30; i++) {
+      deco.push(mkDeco(Math.random() * FAR));
+    }
+  }
+
+  function start() {
+    refreshMaxEnergy();
+    obs = [];
+    parts = [];
+    spaceItems = [];
+    initSpaceDust();
+    dist = 0;
+    speed = 560;
+    spawn = 0.85;
+    off = 0;
+    roadScroll = 0;
+    roadPos = 2200;
+    currentCurve = curvatureAtWorldPos(roadPos);
+    curvePullLat = 0;
+    lane = 1;
+    target = 0;
+    carLat = 0;
+    vel = 0;
+    runGifts = 0;
+    flightPhase = 'ground';
+    flightAltitude = 0;
+    flightEnergy = 0;
+    launchPadPending = false;
+    launchProgress = 0;
+    spaceTimer = 0;
+    lastStarDist = -220;
+    starCooldown = 10;
+    invulnTimer = 0.8;
+    updateFlightHud();
+    seedDeco();
+
+    paused = false;
+    running = true;
+    last = performance.now();
+    show(null);
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function over() {
+    running = false;
+    paused = false;
+    flightPhase = 'ground';
+    flightAltitude = 0;
+    flightEnergy = 0;
+    updateFlightHud();
+    cancelAnimationFrame(raf);
+    sfx.hit();
+    saveG();
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+    var d = Math.floor(dist);
+    var nb = d > best;
+    if (nb) {
+      best = d;
+      sv('muki-best', best);
+    }
+    tEl.textContent = 'Pauk!';
+    mEl.textContent = 'Sõitsid ' + d + ' m ja kogusid ' + runGifts + ' kingitust.' +
+      (nb ? ' Uus rekord!' : ' Parim: ' + best + ' m.') +
+      ' Kingitusi kokku: ' + gifts + '.';
+    goBtn.textContent = 'Sõida uuesti';
+    show('ov');
+  }
+
+  function pause() {
+    if (!running) return;
+    running = false;
+    paused = true;
+    cancelAnimationFrame(raf);
+    saveG();
+    show('pz');
+  }
+
+  function resume() {
+    paused = false;
+    running = true;
+    last = performance.now();
+    show(null);
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  }
+
+  goBtn.addEventListener('click', start);
+  $('pb').addEventListener('click', pause);
+  $('resume').addEventListener('click', resume);
+  $('endB').addEventListener('click', over);
+
+  // Maapealsed objektid:
+  // 0 = koonus, 1 = lumekivi, 2 = tõke, 3 = teine auto, 4 = kingitus, 5 = lendamisvõime täht, 6 = stardiplatvorm
+  var HW = [15, 22, 19, 35, 14, 18, 24];
+
+  function spawnRow() {
+    var candidatesFree = [0, 1, 2].filter(function (l) { return l !== lastFreeLane; });
+    var free = Math.random() < 0.65
+      ? candidatesFree[Math.floor(Math.random() * candidatesFree.length)]
+      : lastFreeLane;
+    lastFreeLane = free;
+
+    var n = Math.random() < Math.min(0.45, dist / 900) ? 2 : 1;
+    var blockedLanes = [0, 1, 2].filter(function (l) { return l !== free; });
+    if (Math.random() < 0.5) blockedLanes.reverse();
+
+    var placed = 0;
+    for (var j = 0; j < blockedLanes.length && placed < n; j++) {
+      var candidateLane = blockedLanes[j];
+      var candidateLat = LANES[candidateLane];
+      var spawnZd = FAR + (placed * 110);
+
+      var r = Math.random();
+      var type = r < 0.32 ? 0 : r < 0.56 ? 1 : r < 0.74 ? 2 : 3;
+      var fwdSpeed = type === 3 ? (210 + Math.random() * 80) : 0;
+
+      var conflict = obs.some(function (existing) {
+        if (existing.t === 4 || existing.t === 5 || existing.t === 6) return false;
+        var sameLane = Math.abs(existing.lat - candidateLat) < 0.25;
+        var tooCloseZ = Math.abs(existing.zd - spawnZd) < 520;
+        return sameLane && tooCloseZ;
+      });
+
+      if (!conflict) {
+        obs.push({
+          t: type,
+          lat: candidateLat,
+          zd: spawnZd,
+          c: Math.floor(Math.random() * 2),
+          hw: HW[type] / 190,
+          fwdSpeed: fwdSpeed
+        });
+        placed++;
+      }
+    }
+
+    var canSpawnFlightStar =
+      flightPhase === 'ground' &&
+      !launchPadPending &&
+      starCooldown <= 0 &&
+      dist >= 90 &&
+      (dist - lastStarDist) >= 180 &&
+      Math.random() < 0.085;
+
+    if (canSpawnFlightStar) {
+      lastStarDist = dist;
+      starCooldown = 22;
+      launchPadPending = true;
+      obs.push({
+        t: 6,
+        lat: LANES[free],
+        zd: FAR + 210,
+        hw: 0.24,
+        c: 0,
+        fwdSpeed: 0
+      });
+      obs.push({
+        t: 5,
+        lat: LANES[free],
+        zd: FAR + 340,
+        hw: 0.16,
+        c: 0,
+        fwdSpeed: 0
+      });
+    } else if (Math.random() < 0.76) {
+      for (var q = 0; q < 4; q++) {
+        obs.push({
+          t: 4,
+          lat: LANES[free],
+          zd: FAR + 220 + q * 135,
+          hw: 0.05,
+          c: Math.floor(Math.random() * 5),
+          fwdSpeed: 0
+        });
+      }
+    }
+  }
+
+  // Kosmose objektid:
+  // 0 = asteroid, 1 = kosmosekingitus, 2 = lennuenergia kristall
+  function spawnSpaceWave() {
+    var candidatesFree = [0, 1, 2].filter(function (l) { return l !== lastSpaceFreeLane; });
+    var free = candidatesFree[Math.floor(Math.random() * candidatesFree.length)];
+    lastSpaceFreeLane = free;
+
+    var blocked = [0, 1, 2].filter(function (l) { return l !== free; });
+    var rockCount = Math.random() < 0.55 ? 1 : 2;
+    for (var i = 0; i < rockCount; i++) {
+      var lIdx = blocked[i % blocked.length];
+      spaceItems.push({
+        t: 0,
+        lat: LANES[lIdx],
+        zd: FAR + i * 160,
+        hw: 0.16,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 3.5,
+        c: Math.floor(Math.random() * 3)
+      });
+    }
+
+    if (Math.random() < 0.24) {
+      spaceItems.push({
+        t: 2,
+        lat: LANES[free],
+        zd: FAR + 260,
+        hw: 0.14,
+        rot: 0,
+        vRot: 2.2,
+        c: 0
+      });
+    } else {
+      for (var g = 0; g < 3; g++) {
+        spaceItems.push({
+          t: 1,
+          lat: LANES[free],
+          zd: FAR + 220 + g * 160,
+          hw: 0.08,
+          rot: 0,
+          vRot: 1.5,
+          c: (g + Math.floor(t0 * 5)) % 5
+        });
+      }
+    }
+  }
+
+  function updateFlightState(dt) {
+    var perks = getActivePerks();
+    var px = W / 2 + carLat * rw;
+    var k = rw / 190;
+
+    if (flightPhase === 'takeoff') {
+      launchProgress = Math.min(1, launchProgress + dt * 0.75 * perks.takeoffMult);
+      flightAltitude = launchProgress * launchProgress * (3 - 2 * launchProgress);
+      flightEnergy = Math.max(0, flightEnergy - dt * 0.35);
+      if (Math.random() < 0.85) {
+        parts.push({
+          x: px + (Math.random() - 0.5) * 34 * k,
+          y: getPlayerScreenY() + 6 * k,
+          vx: (Math.random() - 0.5) * 45,
+          vy: (80 + Math.random() * 90) * k,
+          life: 0.45,
+          maxLife: 0.45,
+          r: (6 + Math.random() * 6) * k,
+          color: Math.random() < 0.5 ? '#ffd23f' : '#8de5ff'
+        });
+      }
+      updateFlightHud();
+      if (launchProgress >= 1) {
+        flightAltitude = 1;
+        flightPhase = 'space';
+        spaceTimer = 0;
+        updateFlightHud();
+      }
+    } else if (flightPhase === 'space') {
+      flightAltitude = 1;
+      spaceTimer += dt;
+      flightEnergy = Math.max(0, flightEnergy - dt);
+      updateFlightHud();
+
+      if (Math.random() < 0.55) {
+        parts.push({
+          x: px + (Math.random() - 0.5) * 26 * k,
+          y: getPlayerScreenY() + 4 * k,
+          vx: (Math.random() - 0.5) * 25,
+          vy: (65 + Math.random() * 65) * k,
+          life: 0.35,
+          maxLife: 0.35,
+          r: (4 + Math.random() * 4) * k,
+          color: perks.trailStyle === 'trail:rainbow'
+            ? GC[Math.floor(Math.random() * GC.length)]
+            : '#7ef9ff'
+        });
+      }
+
+      spaceSpawn -= dt;
+      if (spaceSpawn <= 0) {
+        spaceSpawn = Math.max(0.56, 0.95 - dist / 2400);
+        spawnSpaceWave();
+      }
+
+      var spaceSpeed = speed * 1.25;
+      for (var i = spaceItems.length - 1; i >= 0; i--) {
+        var it = spaceItems[i];
+        it.zd -= spaceSpeed * dt;
+        it.rot += it.vRot * dt;
+        if (it.zd < -120) {
+          spaceItems.splice(i, 1);
+          continue;
+        }
+        if (it.zd > -45 && it.zd < 45) {
+          if (it.t === 1) {
+            if (Math.abs(it.lat - carLat) < 0.24) {
+              var gained = 2 + perks.spaceBonusGifts;
+              gifts += gained;
+              runGifts += gained;
+              saveG();
+              sfx.gift();
+              spawnBurst(px, getPlayerScreenY() - 25 * k, '#ffd23f', 10);
+              spaceItems.splice(i, 1);
+            }
+          } else if (it.t === 2) {
+            if (Math.abs(it.lat - carLat) < 0.26) {
+              flightEnergy = Math.min(maxFlightEnergy, flightEnergy + 4.5);
+              updateFlightHud();
+              sfx.gift();
+              spawnBurst(px, getPlayerScreenY() - 25 * k, '#4fd8ff', 14);
+              spaceItems.splice(i, 1);
+            }
+          } else if (it.t === 0) {
+            if (Math.abs(it.lat - carLat) < it.hw + 0.14) {
+              flightEnergy = Math.max(0, flightEnergy - 3.6);
+              vel -= Math.sign(carLat || 1) * 3.2;
+              updateFlightHud();
+              sfx.hit();
+              spawnBurst(px, getPlayerScreenY() - 25 * k, '#ff5a4e', 14);
+              spaceItems.splice(i, 1);
+              if (flightEnergy <= 0) {
+                beginDescentToRoad();
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      if (flightPhase === 'space' && flightEnergy <= 0) {
+        beginDescentToRoad();
+      }
+    } else if (flightPhase === 'landing') {
+      launchProgress = Math.max(0, launchProgress - dt * 0.65);
+      flightAltitude = launchProgress * launchProgress * (3 - 2 * launchProgress);
+      if (Math.random() < 0.5) {
+        parts.push({
+          x: px + (Math.random() - 0.5) * 36 * k,
+          y: getPlayerScreenY() + 4 * k,
+          vx: (Math.random() - 0.5) * 35,
+          vy: (40 + Math.random() * 50) * k,
+          life: 0.4,
+          maxLife: 0.4,
+          r: (5 + Math.random() * 5) * k,
+          color: '#ffffff'
+        });
+      }
+      if (launchProgress <= 0) {
+        flightAltitude = 0;
+        flightPhase = 'ground';
+        starCooldown = Math.max(starCooldown, 20);
+        invulnTimer = 1.1;
+        updateFlightHud();
+        spawnBurst(px, carY, '#ffffff', 16);
+      }
+    }
+  }
+
+  function getPlayerScreenY() {
+    var liftOffset = Math.sin(flightAltitude * Math.PI * 0.5) * Math.min(H * 0.28, 180);
+    var spaceFloat = flightAltitude > 0.2 ? Math.sin(t0 * 2.1) * 14 * flightAltitude : 0;
+    return carY - liftOffset + spaceFloat;
+  }
+
+  function loop(now) {
+    if (!running) return;
+    var dt = Math.min(0.04, (now - last) / 1000);
+    last = now;
+    t0 += dt;
+
+    speed = 560 + Math.min(dist * 2.5, 800);
+    if (starCooldown > 0) starCooldown = Math.max(0, starCooldown - dt);
+    if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+
+    var effectiveSpeed = flightPhase === 'space' ? speed * 1.25 : speed;
+    var stepDist = effectiveSpeed * dt;
+    dist += stepDist / 50;
+    off += stepDist;
+    roadScroll += stepDist;
+
+    roadPos += stepDist * 0.72;
+    currentCurve = curvatureAtWorldPos(roadPos);
+
+    var curveFactor = flightPhase === 'ground' ? 1 : (1 - flightAltitude * 0.78);
+    var targetCurvePull = -currentCurve * 0.1 * curveFactor;
+    curvePullLat += (targetCurvePull - curvePullLat) * Math.min(1, dt * 4.5);
+
+    var effectiveTarget = Math.max(-0.92, Math.min(0.92, target + curvePullLat));
+    var stiffness = flightPhase === 'space' ? 42 : 55;
+    var damping = flightPhase === 'space' ? 7.8 : 10;
+    vel += ((effectiveTarget - carLat) * stiffness - vel * damping) * dt;
+    carLat += vel * dt;
+
+    if (flightPhase === 'ground' && (Math.abs(vel) > 1.4 || Math.abs(currentCurve) > 0.18) && Math.random() < 0.6) {
+      var px = W / 2 + carLat * rw;
+      var k = rw / 190;
+      for (var q = -1; q <= 1; q += 2) {
+        parts.push({
+          x: px + q * 28 * k,
+          y: carY - 4 * k,
+          vx: (Math.random() - 0.5) * 30 - vel * 14 - currentCurve * 12,
+          vy: -10 - Math.random() * 20,
+          life: 0.5,
+          maxLife: 0.5,
+          r: (5 + Math.random() * 5) * k,
+          color: '#ffffff'
+        });
+      }
+    }
+
+    for (var p = parts.length - 1; p >= 0; p--) {
+      var a = parts[p];
+      a.life -= dt;
+      a.x += a.vx * dt;
+      a.y += a.vy * dt;
+      a.r += 14 * dt;
+      if (a.life <= 0) parts.splice(p, 1);
+    }
+
+    updateFlightState(dt);
+
+    spawn -= dt;
+    if (spawn <= 0) {
+      spawn = Math.max(0.76, 1.32 - dist / 1100);
+      spawnRow();
+    }
+
+    var canCollideGround = (flightPhase === 'ground');
+    var i;
+    for (i = obs.length - 1; i >= 0; i--) {
+      var o = obs[i];
+      var relSpeed = Math.max(150, speed - (o.fwdSpeed || 0));
+      o.zd -= relSpeed * dt;
+      if (o.zd < -120) {
+        if (o.t === 6) launchPadPending = false;
+        obs.splice(i, 1);
+        continue;
+      }
+      if (canCollideGround && o.zd > -28 && o.zd < 28) {
+        if (o.t === 4) {
+          if (Math.abs(o.lat - carLat) < 0.24) {
+            gifts++;
+            runGifts++;
+            saveG();
+            sfx.gift();
+            spawnBurst(W / 2 + carLat * rw, carY - 20, GC[o.c % 5], 8);
+            obs.splice(i, 1);
+          }
+        } else if (o.t === 6) {
+          if (Math.abs(o.lat - carLat) < 0.28 && !o.triggered) {
+            o.triggered = true;
+            spawnBurst(W / 2 + carLat * rw, carY - 6, '#ffd23f', 12);
+          }
+        } else if (o.t === 5) {
+          if (Math.abs(o.lat - carLat) < 0.26) {
+            launchPadPending = false;
+            obs.splice(i, 1);
+            triggerFlightSequence();
+          }
+        } else if (invulnTimer <= 0 && Math.abs(o.lat - carLat) < o.hw + 0.07) {
+          over();
+          drawAll();
+          return;
+        }
+      }
+    }
+
+    for (i = 0; i < deco.length; i++) {
+      deco[i].zd -= stepDist;
+      if (deco[i].zd < -120) {
+        deco[i] = mkDeco(FAR + Math.random() * 300);
+      }
+    }
+
+    distEl.textContent = Math.floor(dist) + ' m';
+    drawAll();
+    raf = requestAnimationFrame(loop);
+  }
+
+  // Joonistamise abifunktsioonid
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fo() {
+    ctx.fill();
+    ctx.lineWidth = LW;
+    ctx.strokeStyle = INK;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+  function tri(w, yb, h) {
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, yb);
+    ctx.lineTo(w / 2, yb);
+    ctx.lineTo(0, yb - h);
+    ctx.closePath();
+    fo();
+  }
+  function lg(y0, y1, a, b) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, a);
+    g.addColorStop(1, b);
+    return g;
+  }
+
+  var STARS = [], SNOW = [], LC = ['#ff4d4d', '#ffd23f', '#4dd2ff', '#6dff7a', '#ff7ae0'];
+  for (var si = 0; si < 165; si++) {
+    STARS.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.85 + 0.4,
+      p: Math.random() * 6,
+      layer: si % 3
+    });
+  }
+  for (var sj = 0; sj < 90; sj++) {
+    SNOW.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + 1, s: 0.06 + Math.random() * 0.12, w: 0.5 + Math.random(), p: Math.random() * 6 });
+  }
+
+  function initSpaceDust() {
+    spaceDust = [];
+    for (var i = 0; i < 42; i++) {
+      spaceDust.push({
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.15 + Math.random() * 0.85,
+        speed: 0.35 + Math.random() * 0.65,
+        len: 8 + Math.random() * 18,
+        hue: i % 3
+      });
+    }
+  }
+  initSpaceDust();
+
+  function bulb(x, y, idx) {
+    ctx.fillStyle = LC[idx % 5];
+    ctx.beginPath();
+    ctx.arc(x, y, 2.9, 0, 7);
+    ctx.fill();
+    if (Math.sin(t0 * 3.2 + idx * 1.9) > -0.4) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.46;
+      ctx.beginPath();
+      ctx.arc(x, y, 9.5, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function glow(x, y, r, a) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,214,120,' + a + ')');
+    g.addColorStop(1, 'rgba(255,214,120,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 7);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function cloud(cx, cy, sc) {
+    var C = [[-36, 6, 18], [-14, -6, 24], [14, -9, 27], [38, 4, 19], [0, 9, 22]];
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = 'rgba(130,150,215,.48)';
+    C.forEach(function (c) {
+      ctx.beginPath();
+      ctx.arc(c[0], c[1], c[2], 0, 7);
+      ctx.fill();
+    });
+    ctx.save();
+    ctx.beginPath();
+    C.forEach(function (c) {
+      ctx.moveTo(c[0] + c[2], c[1]);
+      ctx.arc(c[0], c[1], c[2], 0, 7);
+    });
+    ctx.clip();
+    ctx.fillStyle = lg(6, 34, 'rgba(75,95,165,0)', 'rgba(65,85,155,.55)');
+    ctx.fillRect(-70, 6, 150, 40);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // Tumedam talvine Hiiumaa taevas + rohkem tulukesi
+  function drawSky() {
+    var skyShift = -currentCurve * 15 - carLat * 12;
+    ctx.fillStyle = (function () {
+      var g = ctx.createLinearGradient(0, 0, 0, hz);
+      g.addColorStop(0, '#060b24');
+      g.addColorStop(0.45, '#1a285c');
+      g.addColorStop(0.78, '#3b4b8c');
+      g.addColorStop(1, '#b57c8a');
+      return g;
+    })();
+    ctx.fillRect(0, 0, W, hz + 2);
+
+    STARS.forEach(function (s, idx) {
+      if (s.y > 0.84) return;
+      var tw = 0.5 + 0.5 * Math.sin(t0 * 2.4 + s.p);
+      ctx.fillStyle = idx % 8 === 0
+        ? 'rgba(155, 242, 255, ' + tw + ')'
+        : idx % 13 === 0
+          ? 'rgba(255, 226, 130, ' + tw + ')'
+          : 'rgba(255,255,255,' + tw + ')';
+      ctx.beginPath();
+      var sx = (((s.x * W + skyShift * 0.35) % W) + W) % W;
+      ctx.arc(sx, s.y * hz, s.r, 0, 7);
+      ctx.fill();
+    });
+
+    // Kõrgema taeva säravad pühade- ja valguskettide tulukesed
+    for (var skyL = 0; skyL < 16; skyL++) {
+      var lxSky = (((skyL * 113 + Math.sin(t0 * 0.6 + skyL) * 10 + skyShift * 0.45) % W) + W) % W;
+      var lySky = hz * (0.14 + ((skyL * 37) % 55) / 100) + Math.sin(t0 * 1.4 + skyL) * 4;
+      bulb(lxSky, lySky, skyL);
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var b = 0; b < 3; b++) {
+      var y0 = hz * (0.2 + 0.1 * b);
+      var ag = ctx.createLinearGradient(0, y0 - hz * 0.1, 0, y0 + hz * 0.32);
+      ag.addColorStop(0, 'rgba(55,225,148,0)');
+      ag.addColorStop(0.35, 'rgba(55,225,148,' + (0.17 - b * 0.03) + ')');
+      ag.addColorStop(1, 'rgba(95,95,225,0)');
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      var xs = [];
+      for (var x = 0; x <= W + 20; x += 20) {
+        xs.push([x, y0 + Math.sin((x + skyShift) * 0.011 + t0 * 0.5 + b * 1.7) * hz * 0.07]);
+      }
+      ctx.moveTo(xs[0][0], xs[0][1]);
+      xs.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+      for (var i = xs.length - 1; i >= 0; i--) {
+        ctx.lineTo(xs[i][0], xs[i][1] + hz * 0.3);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    var mx = W * 0.8 + skyShift * 0.2, my = hz * 0.38, mr = hz * 0.1;
+    var rg = ctx.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 3.4);
+    rg.addColorStop(0, 'rgba(255,247,214,.55)');
+    rg.addColorStop(1, 'rgba(255,247,214,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr * 3.4, 0, 7);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff7d6';
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, 7);
+    ctx.fill();
+
+    var u = hz / 170;
+    var sh = -carLat * 14 - currentCurve * 11;
+    [[0.2, 0.28, 1.5, 9, 0], [0.6, 0.5, 1.0, 14, 200], [0.85, 0.22, 0.8, 18, 90], [0.4, 0.7, 0.6, 22, 300]].forEach(function (c, idx) {
+      var span = W + 300;
+      var x = (((t0 * c[3] + c[4] + c[0] * span) % span) + span) % span - 150 + sh * (1 + idx * 0.3);
+      cloud(x, hz * c[1], u * c[2]);
+    });
+
+    var sy2 = hz - hz * 0.07;
+    ctx.fillStyle = lg(sy2, hz, '#9cbbe0', '#6d94bf');
+    ctx.fillRect(0, sy2, W, hz - sy2 + 2);
+    ctx.fillStyle = '#12273d';
+    ctx.beginPath();
+    ctx.moveTo(0, hz);
+    for (var q = 0; q <= W; q += 16) {
+      var hh = 8 + 6 * Math.abs(Math.sin((q + skyShift * 0.6) * 0.19));
+      ctx.lineTo(q - 8, hz);
+      ctx.lineTo(q, hz - hh);
+    }
+    ctx.lineTo(W + 8, hz);
+    ctx.closePath();
+    ctx.fill();
+
+    var lightCount = Math.max(24, Math.floor(W / 32));
+    for (var l = 0; l < lightCount; l++) {
+      var lx = (((l * 53 + skyShift * 0.6) % W) + W) % W;
+      var ly = hz - 3 - ((l * 7) % 11) * 0.55;
+      bulb(lx, ly, l);
+    }
+  }
+
+  // Sügav kosmose taust
+  function drawSpaceBackdrop() {
+    var skyShift = -currentCurve * 28 - carLat * 26;
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#010208');
+    g.addColorStop(0.38, '#070a1f');
+    g.addColorStop(0.72, '#180b33');
+    g.addColorStop(1, '#0b1c38');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var ng1 = ctx.createRadialGradient(
+      W * 0.24 + skyShift * 0.45,
+      H * 0.26,
+      12,
+      W * 0.24 + skyShift * 0.45,
+      H * 0.26,
+      Math.max(W, H) * 0.5
+    );
+    ng1.addColorStop(0, 'rgba(176, 74, 255, 0.32)');
+    ng1.addColorStop(0.5, 'rgba(72, 128, 255, 0.14)');
+    ng1.addColorStop(1, 'rgba(72, 128, 255, 0)');
+    ctx.fillStyle = ng1;
+    ctx.fillRect(0, 0, W, H);
+
+    var ng2 = ctx.createRadialGradient(
+      W * 0.74 + skyShift * 0.55,
+      H * 0.48,
+      10,
+      W * 0.74 + skyShift * 0.55,
+      H * 0.48,
+      Math.max(W, H) * 0.42
+    );
+    ng2.addColorStop(0, 'rgba(255, 118, 185, 0.25)');
+    ng2.addColorStop(0.55, 'rgba(62, 224, 255, 0.14)');
+    ng2.addColorStop(1, 'rgba(62, 224, 255, 0)');
+    ctx.fillStyle = ng2;
+    ctx.fillRect(0, 0, W, H);
+
+    for (var rb = 0; rb < 2; rb++) {
+      var rgBand = ctx.createLinearGradient(0, H * (0.14 + rb * 0.08), 0, H * (0.42 + rb * 0.08));
+      rgBand.addColorStop(0, 'rgba(80, 255, 200, 0)');
+      rgBand.addColorStop(0.5, rb === 0 ? 'rgba(78, 245, 215, 0.13)' : 'rgba(195, 110, 255, 0.13)');
+      rgBand.addColorStop(1, 'rgba(80, 255, 200, 0)');
+      ctx.fillStyle = rgBand;
+      ctx.beginPath();
+      for (var rx = 0; rx <= W + 24; rx += 24) {
+        var ry = H * (0.2 + rb * 0.08) + Math.sin((rx + skyShift * 1.4) * 0.008 + t0 * 0.7 + rb * 2.1) * H * 0.045;
+        if (rx === 0) ctx.moveTo(rx, ry);
+        else ctx.lineTo(rx, ry);
+      }
+      for (var rx2 = W + 24; rx2 >= 0; rx2 -= 24) {
+        var ry2 = H * (0.34 + rb * 0.08) + Math.cos((rx2 + skyShift * 1.2) * 0.007 - t0 * 0.5 + rb) * H * 0.04;
+        ctx.lineTo(rx2, ry2);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    STARS.forEach(function (s, idx) {
+      var layerDepth = 0.55 + s.layer * 0.45;
+      var twinkle = 0.42 + 0.58 * Math.sin(t0 * (3.2 + s.layer) + s.p);
+      var sx = (((s.x * W + skyShift * (0.18 + s.layer * 0.16)) % W) + W) % W;
+      var sy = (((s.y * H + t0 * (55 + s.layer * 58)) % H) + H) % H;
+      ctx.fillStyle = idx % 7 === 0
+        ? 'rgba(145, 244, 255, ' + twinkle + ')'
+        : idx % 11 === 0
+          ? 'rgba(255, 224, 150, ' + twinkle + ')'
+          : 'rgba(255,255,255,' + twinkle + ')';
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r * (0.85 + s.layer * 0.25), 0, 7);
+      ctx.fill();
+
+      if (s.layer === 2 && idx % 10 === 0) {
+        ctx.strokeStyle = 'rgba(165, 245, 255, ' + (twinkle * 0.42) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - skyShift * 0.06 * layerDepth, sy - 22);
+        ctx.stroke();
+      }
+    });
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var d = 0; d < spaceDust.length; d++) {
+      var sd = spaceDust[d];
+      var dy = (((sd.y + t0 * sd.speed * (0.65 + sd.z)) % 1) + 1) % 1 * H;
+      var dx = ((((sd.x + skyShift * 0.0014 * sd.z) % 1) + 1) % 1) * W;
+      var dLen = sd.len * sd.z;
+      ctx.strokeStyle = sd.hue === 0
+        ? 'rgba(110, 235, 255, 0.26)'
+        : sd.hue === 1
+          ? 'rgba(220, 145, 255, 0.24)'
+          : 'rgba(255, 225, 130, 0.24)';
+      ctx.lineWidth = 1.2 + sd.z * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(dx, dy - dLen);
+      ctx.lineTo(dx + skyShift * 0.015 * sd.z, dy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    var px = W * 0.8 + skyShift * 0.25;
+    var py = H * 0.21;
+    var pr = Math.min(W, H) * 0.092;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(-0.32 + Math.sin(t0 * 0.35) * 0.05);
+
+    ctx.strokeStyle = 'rgba(255, 212, 140, 0.45)';
+    ctx.lineWidth = Math.max(3, pr * 0.14);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, pr * 2.05, pr * 0.46, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, pr, 0, 7);
+    ctx.clip();
+    var pg = ctx.createLinearGradient(-pr, -pr, pr, pr);
+    pg.addColorStop(0, '#ffbe73');
+    pg.addColorStop(0.55, '#eb6b56');
+    pg.addColorStop(1, '#5e2b6b');
+    ctx.fillStyle = pg;
+    ctx.fillRect(-pr, -pr, pr * 2, pr * 2);
+    ctx.fillStyle = 'rgba(255, 245, 210, 0.22)';
+    ctx.fillRect(-pr, -pr * 0.35, pr * 2, pr * 0.18);
+    ctx.fillRect(-pr, pr * 0.15, pr * 2, pr * 0.14);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(255, 232, 163, 0.85)';
+    ctx.lineWidth = Math.max(3, pr * 0.14);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, pr * 2.05, pr * 0.46, 0, 0, Math.PI);
+    ctx.stroke();
+    ctx.restore();
+
+    var mx = W * 0.17 + skyShift * 0.35;
+    var my = H * 0.28;
+    var mr = Math.min(W, H) * 0.054;
+    glow(mx, my, mr * 3.1, 0.5);
+    ctx.fillStyle = '#7be3ff';
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(20, 75, 135, 0.25)';
+    ctx.beginPath();
+    ctx.arc(mx - mr * 0.25, my - mr * 0.15, mr * 0.24, 0, 7);
+    ctx.arc(mx + mr * 0.28, my + mr * 0.24, mr * 0.16, 0, 7);
+    ctx.fill();
+
+    var earthCx = W * 0.5 + skyShift * 0.18;
+    var earthR = Math.max(W, H) * 1.45;
+    var earthCy = H + earthR - Math.min(H * 0.14, 92);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(earthCx, earthCy, earthR, 0, Math.PI * 2);
+    var eg = ctx.createLinearGradient(0, earthCy - earthR, 0, H);
+    eg.addColorStop(0, '#49c6ff');
+    eg.addColorStop(0.06, '#2359b8');
+    eg.addColorStop(0.22, '#13285c');
+    eg.addColorStop(1, '#091129');
+    ctx.fillStyle = eg;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(138, 236, 255, 0.65)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(earthCx, earthCy, earthR, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSpaceGrid() {
+    var cx = W / 2 - carLat * rw * 0.35;
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.strokeStyle = '#7be3ff';
+    ctx.lineWidth = 1.6;
+    [-0.667, 0, 0.667].forEach(function (laneFrac) {
+      var xTop = cx + laneFrac * rw * 0.28;
+      var xBot = cx + laneFrac * rw * 1.15;
+      ctx.beginPath();
+      ctx.moveTo(xTop, H * 0.16);
+      ctx.lineTo(xBot, H);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawGround() {
+    var cx = W / 2;
+    var cy = carY - hz;
+    var sB = (H - hz) / cy;
+    var xb = rw * sB;
+    var BIG = Math.max(W * 3, xb * 4);
+
+    ctx.fillStyle = lg(hz, H, '#f4faff', '#cfe3f6');
+    ctx.fillRect(0, hz, W, H - hz);
+
+    var steps = 34;
+    var pts = [];
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      var s = Math.pow(t, 1.35);
+      if (s < 0.015) s = 0.015;
+      var y = hz + (carY - hz) * s;
+      var bend = roadBendOffset(s);
+      var halfW = rw * s;
+      pts.push({ s: s, y: y, x: cx + bend, halfW: halfW });
+    }
+    if (H > carY) {
+      var sBot = 1 + (H - carY) / Math.max(1, cy);
+      pts.push({
+        s: sBot,
+        y: H,
+        x: cx + roadBendOffset(sBot),
+        halfW: rw * sBot
+      });
+    }
+
+    ctx.fillStyle = lg(hz, H, '#d4e6f5', '#a9c6e0');
+    ctx.beginPath();
+    ctx.moveTo(-BIG, hz);
+    for (var i = 0; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x - pts[i].halfW * 2.1, pts[i].y);
+    }
+    ctx.lineTo(-BIG, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = lg(hz, H, '#f5f2ec', '#e4ddd0');
+    ctx.beginPath();
+    ctx.moveTo(BIG, hz);
+    for (var i = 0; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x + pts[i].halfW * 2.3, pts[i].y);
+    }
+    ctx.lineTo(BIG, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = lg(hz, H, '#cfe9fa', '#8fc4e2');
+    ctx.beginPath();
+    ctx.moveTo(BIG, hz);
+    for (var i = 0; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x + pts[i].halfW * 2.7, pts[i].y);
+    }
+    ctx.lineTo(BIG, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = lg(hz, H, 'rgba(70,90,170,.28)', 'rgba(70,90,170,0)');
+    ctx.fillRect(0, hz, W, H - hz);
+
+    ctx.fillStyle = '#f4faff';
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var lx = pts[i].x - pts[i].halfW * 1.06;
+      if (i === 0) ctx.moveTo(lx, pts[i].y);
+      else ctx.lineTo(lx, pts[i].y);
+    }
+    for (var i = pts.length - 1; i >= 0; i--) {
+      var rx = pts[i].x + pts[i].halfW * 1.06;
+      ctx.lineTo(rx, pts[i].y);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = lg(hz, H, '#6a7399', '#3c4366');
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var lx2 = pts[i].x - pts[i].halfW;
+      if (i === 0) ctx.moveTo(lx2, pts[i].y);
+      else ctx.lineTo(lx2, pts[i].y);
+    }
+    for (var i = pts.length - 1; i >= 0; i--) {
+      var rx2 = pts[i].x + pts[i].halfW;
+      ctx.lineTo(rx2, pts[i].y);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    var cy2 = carY - hz;
+    ctx.fillStyle = '#fff8e1';
+    for (var y = hz; y < H; y += 2) {
+      var s = (y - hz + 1) / cy2;
+      var zd = Z0 * (1 / s - 1);
+      var half = rw * s;
+      if ((Math.floor((zd + roadScroll) / 140) & 1)) {
+        var centerX = cx + integrateBendAlongDepth(zd, roadPos);
+        var dw = half * 0.022;
+        ctx.fillRect(centerX - half / 3 - dw, y, dw * 2, 2);
+        ctx.fillRect(centerX + half / 3 - dw, y, dw * 2, 2);
+      }
+    }
+  }
+
+  function drawBeams() {
+    if (flightPhase === 'space') return;
+    var px = W / 2 + carLat * rw;
+    var py = getPlayerScreenY();
+    var k = rw / 190;
+    var y0 = py - 40 * k;
+    var y1 = hz + (py - hz) * 0.38;
+    var beamBend = roadBendOffset(0.38) * 0.35;
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, 'rgba(255,240,170,.38)');
+    g.addColorStop(1, 'rgba(255,240,170,0)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(px - 22 * k, y0);
+    ctx.lineTo(px + 22 * k, y0);
+    ctx.lineTo(px + 70 * k + beamBend, y1);
+    ctx.lineTo(px - 70 * k + beamBend, y1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnow() {
+    if (flightPhase === 'space') return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.15, 1 - flightAltitude * 0.8);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (var i = 0; i < SNOW.length; i++) {
+      var f = SNOW[i];
+      var y = ((f.y + t0 * f.s) % 1) * H;
+      var x = ((((f.x + Math.sin(t0 * f.w + f.p) * 0.03 - carLat * 0.01 - currentCurve * 0.008) % 1) + 1) % 1) * W;
+      ctx.beginPath();
+      ctx.arc(x, y, f.r, 0, 7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawShadowOrAura() {
+    var px = W / 2 + carLat * rw;
+    var k = rw / 190;
+    if (flightPhase === 'ground') {
+      ctx.fillStyle = 'rgba(24, 30, 62, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(px, carY + 2 * k, 42 * k, 9 * k, 0, 0, 7);
+      ctx.fill();
+    } else {
+      var py = getPlayerScreenY();
+      var shadowScale = Math.max(0.35, 1 - flightAltitude * 0.65);
+      var shadowAlpha = Math.max(0.06, 0.32 * (1 - flightAltitude * 0.8));
+      ctx.fillStyle = 'rgba(15, 22, 48, ' + shadowAlpha + ')';
+      ctx.beginPath();
+      ctx.ellipse(px, carY + 2 * k, 42 * k * shadowScale, 9 * k * shadowScale, 0, 0, 7);
+      ctx.fill();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      var rg = ctx.createRadialGradient(px, py - 10 * k, 4 * k, px, py - 10 * k, 58 * k);
+      rg.addColorStop(0, 'rgba(95, 232, 255, 0.55)');
+      rg.addColorStop(1, 'rgba(95, 232, 255, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(px, py - 10 * k, 58 * k, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawAll() {
+    if (!hz) return;
+
+    ctx.save();
+    if (flightPhase === 'space') {
+      var camX = -carLat * rw * 0.22 - currentCurve * 14;
+      var camY = Math.sin(t0 * 1.35) * 6;
+      var camTilt = Math.max(-0.045, Math.min(0.045, -vel * 0.012 - currentCurve * 0.015));
+      ctx.translate(W / 2 + camX, H / 2 + camY);
+      ctx.rotate(camTilt);
+      ctx.translate(-W / 2, -H / 2);
+
+      drawSpaceBackdrop();
+      drawSpaceGrid();
+    } else {
+      drawSky();
+      ctx.save();
+      if (flightAltitude > 0) {
+        ctx.translate(0, flightAltitude * (H - hz) * 0.55);
+        ctx.globalAlpha = Math.max(0.1, 1 - flightAltitude * 0.85);
+      }
+      drawGround();
+      if (flightAltitude < 0.95) {
+        var list = (obs || []).concat(deco || []);
+        list.sort(function (a, b) { return b.zd - a.zd; });
+        for (var i = 0; i < list.length; i++) {
+          var e = list[i];
+          if (e.zd < -100) continue;
+          var s = 1 / (1 + e.zd / Z0);
+          var bendX = integrateBendAlongDepth(e.zd, roadPos);
+          var x = W / 2 + bendX + e.lat * rw * s;
+          var y = hz + (carY - hz) * s;
+          var k = s * rw / 190;
+          if (e.dec) drawDeco(e, x, y, k);
+          else drawObs(e, x, y, k);
+        }
+      }
+      ctx.restore();
+    }
+
+    if (flightPhase === 'space' && spaceItems.length > 0) {
+      var sortedSpace = spaceItems.slice().sort(function (a, b) { return b.zd - a.zd; });
+      for (var si2 = 0; si2 < sortedSpace.length; si2++) {
+        var sp = sortedSpace[si2];
+        if (sp.zd < -100) continue;
+        var sSp = 1 / (1 + sp.zd / Z0);
+        var bendSp = integrateBendAlongDepth(sp.zd, roadPos) * 0.35;
+        var sx = W / 2 + bendSp + sp.lat * rw * sSp * 1.15;
+        var sy = H * 0.14 + (getPlayerScreenY() - H * 0.14) * Math.pow(sSp, 0.85);
+        var kSp = sSp * rw / 190 * 1.25;
+        drawSpaceItem(sp, sx, sy, kSp);
+      }
+    }
+
+    if (parts) {
+      parts.forEach(function (a) {
+        var alpha = Math.max(0, (a.life / (a.maxLife || 0.5)) * 0.8);
+        ctx.fillStyle = a.color === '#ffffff'
+          ? 'rgba(255,255,255,' + alpha + ')'
+          : a.color;
+        ctx.save();
+        if (a.color !== '#ffffff') ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, 7);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    drawShadowOrAura();
+    drawBeams();
+    drawPlayer();
+    drawSnow();
+    ctx.restore();
+  }
+
+  function snowTier(w, yb, h) {
+    ctx.fillStyle = '#f4faff';
+    ctx.beginPath();
+    ctx.moveTo(0, yb - h);
+    ctx.lineTo(w * 0.22, yb - h * 0.5);
+    ctx.lineTo(-w * 0.22, yb - h * 0.5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawDeco(d, x, y, k) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    var k2 = d.k;
+    var n = d.c * 3;
+    if (k2 === 0) {
+      ctx.fillStyle = '#8a5a2b';
+      ctx.fillRect(-5, -26, 10, 26);
+      ctx.fillStyle = ['#2d6a52', '#245a48', '#337a5c'][d.c];
+      tri(64, -20, 56);
+      tri(50, -52, 52);
+      tri(36, -84, 48);
+      snowTier(64, -20, 56);
+      snowTier(50, -52, 52);
+      snowTier(36, -84, 48);
+      [
+        [-24, -27], [-14, -23], [-8, -33], [8, -27], [16, -22], [22, -33],
+        [-18, -56], [-16, -59], [0, -65], [12, -55], [16, -59],
+        [-10, -91], [0, -86], [8, -95], [0, -112]
+      ].forEach(function (p, i) {
+        bulb(p[0], p[1], i + n);
+      });
+      ctx.fillStyle = '#ffd23f';
+      ctx.beginPath();
+      ctx.arc(0, -134, 4.5, 0, 7);
+      ctx.fill();
+      glow(0, -134, 18, 0.7);
+    } else if (k2 === 1) {
+      ctx.fillStyle = '#3f7d6a';
+      ctx.beginPath();
+      ctx.ellipse(0, -17, 27, 19, 0, 0, 7);
+      fo();
+      ctx.fillStyle = '#f4faff';
+      ctx.beginPath();
+      ctx.ellipse(0, -28, 20, 9, 0, 0, 7);
+      ctx.fill();
+      [[-18, -15], [-10, -10], [0, -8], [10, -10], [18, -15], [0, -21]].forEach(function (p, i) {
+        bulb(p[0], p[1], i + n);
+      });
+    } else if (k2 === 2) {
+      ctx.fillStyle = '#a9a4b8';
+      rr(-28, -17, 56, 17, 7);
+      fo();
+      ctx.fillStyle = '#f4faff';
+      rr(-27, -23, 54, 9, 5);
+      ctx.fill();
+      [-16, 0, 16].forEach(function (bx, i) { bulb(bx, -10, i + n); });
+    } else if (k2 === 3) {
+      if (d.c === 0) {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(0, -13, 14, 0, 7); fo();
+        ctx.beginPath(); ctx.arc(0, -35, 10.5, 0, 7); fo();
+        ctx.beginPath(); ctx.arc(0, -52, 8, 0, 7); fo();
+        ctx.fillStyle = INK;
+        ctx.fillRect(-7, -70, 14, 10);
+        ctx.fillRect(-11, -61, 22, 3);
+        ctx.fillStyle = '#ff5a4e';
+        ctx.fillRect(-9, -46, 18, 4);
+        ctx.fillRect(3, -43, 5, 10);
+        ctx.fillStyle = '#ff8a1f';
+        ctx.beginPath(); ctx.moveTo(0, -52); ctx.lineTo(10, -50); ctx.lineTo(0, -48); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(-3, -55, 1.2, 0, 7);
+        ctx.arc(3, -55, 1.2, 0, 7);
+        ctx.arc(0, -35, 1.5, 0, 7);
+        ctx.arc(0, -29, 1.5, 0, 7);
+        ctx.fill();
+        bulb(-8, -22, n);
+        bulb(8, -22, n + 1);
+      } else {
+        ctx.fillStyle = '#4a3b32';
+        rr(-2.5, -72, 5, 72, 2);
+        ctx.fill();
+        glow(0, -76, 38, 0.65);
+        ctx.fillStyle = '#ffe9a0';
+        ctx.beginPath(); ctx.arc(0, -76, 7, 0, 7); fo();
+        ctx.fillStyle = '#f4faff';
+        ctx.beginPath(); ctx.ellipse(0, -84, 8, 3, 0, 0, 7); ctx.fill();
+        bulb(0, -52, n);
+        bulb(0, -32, n + 2);
+      }
+    } else if (k2 === 4) {
+      ctx.fillStyle = '#d9a25a';
+      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.lineTo(16, -78); ctx.lineTo(-16, -78); ctx.closePath(); fo();
+      ctx.fillStyle = '#8a3f2b';
+      ctx.beginPath(); ctx.moveTo(-20, -78); ctx.lineTo(20, -78); ctx.lineTo(0, -102); ctx.closePath(); fo();
+      ctx.fillStyle = '#f4faff';
+      ctx.beginPath(); ctx.moveTo(-12, -90); ctx.lineTo(12, -90); ctx.lineTo(0, -102); ctx.closePath(); ctx.fill();
+      glow(0, -40, 28, 0.6);
+      ctx.fillStyle = '#ffd96a';
+      rr(-6, -46, 12, 15, 3); fo();
+      ctx.fillStyle = '#6b3d22';
+      rr(-6, -22, 12, 22, 4); ctx.fill();
+      [-20, -12, -4, 4, 12, 20].forEach(function (bx, i) { bulb(bx, -76, i + n); });
+      [-14, 14].forEach(function (bx, i) { bulb(bx, -24, i + n + 1); });
+      ctx.save();
+      ctx.translate(0, -80);
+      ctx.rotate(t0 * 1.1);
+      for (var b = 0; b < 4; b++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = '#fff8e1';
+        rr(-6, -62, 12, 60, 2); fo();
+        bulb(0, -56, b + n);
+        bulb(0, -28, b + n + 2);
+      }
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill();
+      ctx.restore();
+    } else if (k2 === 5) {
+      ctx.fillStyle = '#a9a4b8';
+      rr(-34, -34, 68, 34, 6); fo();
+      ctx.fillStyle = '#f4faff';
+      rr(-33, -40, 66, 12, 6); ctx.fill();
+      ctx.fillStyle = '#fff8e1';
+      ctx.beginPath(); ctx.moveTo(-22, -30); ctx.lineTo(22, -30); ctx.lineTo(12, -150); ctx.lineTo(-12, -150); ctx.closePath(); fo();
+      ctx.fillStyle = INK;
+      ctx.fillRect(-17, -158, 34, 9);
+      [-16, -8, 0, 8, 16].forEach(function (bx, i) { bulb(bx, -154, i + n); });
+      [-14, 14].forEach(function (bx, i) { bulb(bx, -65, i + n); });
+      [-12, 12].forEach(function (bx, i) { bulb(bx, -110, i + n + 2); });
+      glow(0, -170, 66, 0.7);
+      var db = Math.sin(t0 * 0.9) > 0 ? 1 : -1;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255,230,140,.22)';
+      ctx.beginPath(); ctx.moveTo(0, -170); ctx.lineTo(db * 260, -215); ctx.lineTo(db * 260, -130); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#ffd23f';
+      rr(-9, -182, 18, 25, 3); fo();
+      ctx.fillStyle = '#8a3f2b';
+      ctx.beginPath(); ctx.moveTo(-13, -182); ctx.lineTo(13, -182); ctx.lineTo(0, -200); ctx.closePath(); fo();
+      ctx.fillStyle = '#f4faff';
+      ctx.beginPath(); ctx.moveTo(-8, -190); ctx.lineTo(8, -190); ctx.lineTo(0, -200); ctx.closePath(); ctx.fill();
+    } else {
+      ctx.fillStyle = '#8a5a2b';
+      rr(-4, -72, 8, 72, 2); fo();
+      ctx.save();
+      ctx.translate(0, -72);
+      ctx.rotate(-0.3);
+      rr(-46, -3, 92, 6, 3); fo();
+      ctx.fillStyle = '#f4faff';
+      rr(-44, -6, 88, 4, 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-44, -58); ctx.lineTo(-44, -36); ctx.stroke();
+      ctx.fillStyle = '#a9a4b8';
+      rr(-52, -36, 16, 13, 3); fo();
+      ctx.fillStyle = '#a9a4b8';
+      ctx.beginPath(); ctx.arc(43, -85, 6, 0, 7); fo();
+      [-64, -52, -40, -28, -16, -6].forEach(function (by, i) { bulb(0, by, i + n); });
+      bulb(-44, -28, n + 1);
+      bulb(43, -85, n + 3);
+    }
+    ctx.restore();
+  }
+
+  function drawObs(o, x, y, k) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    if (o.t === 0) {
+      ctx.fillStyle = INK;
+      ctx.fillRect(-18, -5, 36, 5);
+      ctx.fillStyle = '#ff8a1f';
+      ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(15, -5); ctx.lineTo(-15, -5); ctx.closePath(); fo();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-8, -30, 16, 7);
+    } else if (o.t === 1) {
+      ctx.fillStyle = '#b8b3c9';
+      ctx.beginPath(); ctx.ellipse(0, -20, 22, 20, 0, 0, 7); fo();
+      ctx.fillStyle = '#d7d3e4';
+      ctx.beginPath(); ctx.ellipse(-7, -27, 8, 6, 0, 0, 7); ctx.fill();
+    } else if (o.t === 2) {
+      ctx.fillStyle = '#3f8cff';
+      rr(-19, -46, 38, 46, 8); fo();
+      ctx.fillStyle = '#ffd23f';
+      ctx.fillRect(-17, -34, 34, 6);
+      ctx.fillRect(-17, -16, 34, 6);
+    } else if (o.t === 3) {
+      rearCar(o.c ? '#2fd0c0' : '#ffd23f', false, 0, 0);
+    } else if (o.t === 6) {
+      ctx.save();
+      ctx.fillStyle = o.triggered ? '#4fd8ff' : '#3c4366';
+      rr(-32, -8, 64, 8, 3);
+      fo();
+      ctx.strokeStyle = o.triggered ? '#ffd23f' : '#8de5ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-22, -4);
+      ctx.lineTo(0, -14);
+      ctx.lineTo(22, -4);
+      ctx.stroke();
+      ctx.restore();
+    } else if (o.t === 5) {
+      var floatY = -28 - Math.sin(t0 * 6 + o.zd * 0.01) * 7;
+      ctx.save();
+      ctx.translate(0, floatY);
+      glow(0, 0, 34, 0.75);
+      ctx.rotate(Math.sin(t0 * 3) * 0.25);
+      ctx.fillStyle = '#4fd8ff';
+      ctx.beginPath();
+      for (var p = 0; p < 10; p++) {
+        var r = p % 2 === 0 ? 22 : 10;
+        var a = (p * Math.PI) / 5 - Math.PI / 2;
+        if (p === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      fo();
+      ctx.fillStyle = '#fff8e1';
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.translate(0, -Math.abs(Math.sin(t0 * 4 + o.zd / 100)) * 6);
+      ctx.fillStyle = GC[o.c % 5];
+      rr(-14, -28, 28, 26, 4); fo();
+      ctx.fillStyle = '#fff8e1';
+      ctx.fillRect(-3, -28, 6, 26);
+      ctx.fillRect(-14, -17, 28, 5);
+      rr(-16, -34, 32, 8, 3);
+      ctx.fillStyle = GC[o.c % 5];
+      fo();
+      ctx.fillStyle = '#fff8e1';
+      ctx.fillRect(-3, -34, 6, 8);
+      ctx.beginPath();
+      ctx.arc(-5, -39, 5, 0, 7);
+      ctx.arc(5, -39, 5, 0, 7);
+      fo();
+    }
+    ctx.restore();
+  }
+
+  function drawSpaceItem(sp, x, y, k) {
+    ctx.save();
+    ctx.translate(x, y - 16 * k);
+    ctx.scale(k, k);
+
+    if (sp.t === 0) {
+      ctx.rotate(sp.rot);
+      ctx.fillStyle = ['#7c7396', '#9a8bb8', '#625b7a'][sp.c % 3];
+      ctx.beginPath();
+      var pts = [
+        [-22, -10], [-8, -24], [12, -22], [24, -5],
+        [19, 15], [0, 23], [-18, 16]
+      ];
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      fo();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.arc(-6, -8, 6, 0, 7);
+      ctx.arc(8, 5, 4.5, 0, 7);
+      ctx.fill();
+    } else if (sp.t === 2) {
+      glow(0, 0, 32, 0.75);
+      ctx.rotate(sp.rot);
+      ctx.fillStyle = '#4fd8ff';
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.lineTo(15, 0);
+      ctx.lineTo(0, 22);
+      ctx.lineTo(-15, 0);
+      ctx.closePath();
+      fo();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(6, 0);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(-6, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      glow(0, 0, 26, 0.6);
+      ctx.rotate(Math.sin(t0 * 4 + sp.rot) * 0.22);
+      ctx.fillStyle = GC[sp.c % 5];
+      rr(-14, -14, 28, 28, 6); fo();
+      ctx.fillStyle = '#fff8e1';
+      ctx.fillRect(-3, -14, 6, 28);
+      ctx.fillRect(-14, -3, 28, 6);
+    }
+
+    ctx.restore();
+  }
+
+  function scarfFill(id) {
+    if (id === 'scarf:red') return '#ff4d4d';
+    if (id === 'scarf:gold') return '#ffd23f';
+    if (id === 'scarf:rainbow') {
+      var g = ctx.createLinearGradient(-14, 0, 34, 0);
+      ['#ff4d4d', '#ff9f1c', '#ffd23f', '#2fb86b', '#3f8cff', '#a07be0'].forEach(function (c, i) {
+        g.addColorStop(i / 5, c);
+      });
+      return g;
+    }
+    if (id === 'scarf:nebula') {
+      var g2 = ctx.createLinearGradient(-14, 0, 34, 0);
+      g2.addColorStop(0, '#5effb1');
+      g2.addColorStop(0.5, '#68d8ff');
+      g2.addColorStop(1, '#c77dff');
+      return g2;
+    }
+    return '#3f8cff';
+  }
+
+  function drawHat(id, front) {
+    if (id === 'hat:pilot') {
+      ctx.fillStyle = '#8a5a2b';
+      ctx.beginPath(); ctx.ellipse(0, -4, 17.5, 13, 0, Math.PI, 0); ctx.closePath(); fo();
+      if (front) {
+        ctx.fillStyle = '#bfe9ff';
+        [-6, 6].forEach(function (x) { ctx.beginPath(); ctx.arc(x, -9, 4.5, 0, 7); fo(); });
+      } else {
+        ctx.fillStyle = INK;
+        ctx.fillRect(-17, -9, 34, 3);
+      }
+    } else if (id === 'hat:cowboy') {
+      ctx.fillStyle = '#c98a3e';
+      rr(-11, -31, 22, 22, 7); fo();
+      ctx.fillStyle = '#ff5a4e';
+      ctx.fillRect(-10.5, -15, 21, 4);
+      ctx.fillStyle = '#c98a3e';
+      ctx.beginPath(); ctx.ellipse(0, -10, 27, 6, 0, 0, 7); fo();
+    } else if (id === 'hat:crown') {
+      ctx.fillStyle = '#ffd23f';
+      ctx.beginPath();
+      ctx.moveTo(-12, -12); ctx.lineTo(-13, -28); ctx.lineTo(-6, -20);
+      ctx.lineTo(0, -30); ctx.lineTo(6, -20); ctx.lineTo(13, -28); ctx.lineTo(12, -12);
+      ctx.closePath(); fo();
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath(); ctx.arc(0, -17, 2.5, 0, 7); ctx.fill();
+    } else if (id === 'hat:party') {
+      ctx.fillStyle = '#ff5a9d';
+      ctx.beginPath(); ctx.moveTo(-11, -12); ctx.lineTo(11, -12); ctx.lineTo(0, -38); ctx.closePath(); fo();
+      ctx.fillStyle = '#ffd23f';
+      ctx.beginPath();
+      ctx.arc(-3, -20, 2, 0, 7);
+      ctx.arc(3, -26, 2, 0, 7);
+      ctx.arc(4, -16, 2, 0, 7);
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -39, 4, 0, 7); fo();
+    } else if (id === 'hat:sunglasses') {
+      if (front) {
+        ctx.fillStyle = '#1b1d36';
+        rr(-13.5, -4, 12, 7.5, 2.5); fo();
+        rr(1.5, -4, 12, 7.5, 2.5); fo();
+        ctx.fillRect(-1.5, -2, 3, 2.5);
+        ctx.fillStyle = 'rgba(141, 229, 255, 0.45)';
+        ctx.fillRect(-11.5, -2.5, 5, 2);
+        ctx.fillRect(3.5, -2.5, 5, 2);
+      }
+    } else if (id === 'hat:astronaut') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(141, 229, 255, 0.28)';
+      ctx.beginPath();
+      ctx.arc(0, -2, 19.5, 0, 7);
+      fo();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, -2, 19.5, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawAuraEffect(auraStyle, k) {
+    if (!auraStyle || auraStyle === 'aura:none') return;
+    ctx.save();
+    if (auraStyle === 'aura:starburst') {
+      for (var i = 0; i < 6; i++) {
+        var ang = t0 * 2.2 + (i * Math.PI) / 3;
+        var ox = Math.cos(ang) * 44 * k;
+        var oy = -34 * k + Math.sin(ang) * 20 * k;
+        ctx.fillStyle = i % 2 === 0 ? '#ffd23f' : '#8de5ff';
+        ctx.beginPath();
+        ctx.arc(ox, oy, 3.6 * k, 0, 7);
+        ctx.fill();
+      }
+    } else if (auraStyle === 'aura:aurora') {
+      ctx.globalCompositeOperation = 'lighter';
+      var grad = ctx.createRadialGradient(0, -34 * k, 4 * k, 0, -34 * k, 56 * k);
+      grad.addColorStop(0, 'rgba(94, 255, 177, 0.34)');
+      grad.addColorStop(0.6, 'rgba(199, 125, 255, 0.18)');
+      grad.addColorStop(1, 'rgba(94, 255, 177, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, -34 * k, 56 * k, 0, 7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function rearCar(body, player, tilt, altFactor) {
+    ctx.rotate(tilt);
+    var curEq = player ? activeEq() : { acc: '', carc: 'carc:italia', scarf: 'scarf:blue', hat: 'hat:none', trail: 'trail:standard', aura: 'aura:none' };
+    var acc = player ? curEq.acc : '';
+    var isSnowCab = !player || curEq.carc === 'carc:italia';
+    var perks = player ? getActivePerks() : { trailStyle: 'trail:standard', auraStyle: 'aura:none' };
+    var effAlt = altFactor !== undefined ? altFactor : flightAltitude;
+
+    if (player && perks.auraStyle !== 'aura:none') {
+      drawAuraEffect(perks.auraStyle, 1);
+    }
+
+    if (player && (effAlt > 0.05 || perks.trailStyle !== 'trail:standard')) {
+      var activeRatio = effAlt > 0.05 ? effAlt : 0.35;
+      var flameScale = (0.7 + 0.35 * Math.sin(t0 * 28)) * activeRatio;
+      [-18, 18].forEach(function (fx, idx) {
+        ctx.save();
+        ctx.translate(fx, -6);
+        ctx.scale(flameScale, flameScale);
+        if (perks.trailStyle === 'trail:plasma') {
+          ctx.fillStyle = '#38d6ff';
+        } else if (perks.trailStyle === 'trail:rainbow') {
+          ctx.fillStyle = GC[(idx + Math.floor(t0 * 14)) % GC.length];
+        } else {
+          ctx.fillStyle = '#ff8a1f';
+        }
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(6, 0);
+        ctx.lineTo(0, 22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff8e1';
+        ctx.beginPath();
+        ctx.moveTo(-3, 0);
+        ctx.lineTo(3, 0);
+        ctx.lineTo(0, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (effAlt > 0.05) {
+        ctx.fillStyle = '#8de5ff';
+        ctx.beginPath();
+        ctx.moveTo(-32, -32);
+        ctx.lineTo(-56 * effAlt - 10, -44);
+        ctx.lineTo(-32, -16);
+        ctx.closePath();
+        fo();
+
+        ctx.beginPath();
+        ctx.moveTo(32, -32);
+        ctx.lineTo(56 * effAlt + 10, -44);
+        ctx.lineTo(32, -16);
+        ctx.closePath();
+        fo();
+      }
+    }
+
+    ctx.fillStyle = INK;
+    rr(-38, -20, 16, 20, 4); ctx.fill();
+    rr(22, -20, 16, 20, 4); ctx.fill();
+    ctx.strokeStyle = '#dce3f0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-30, -10, 4.5, 0, Math.PI * 2);
+    ctx.arc(30, -10, 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = body;
+    rr(-36, -42, 72, 28, 10); fo();
+
+    ctx.fillStyle = '#3c4366';
+    rr(-33, -18, 66, 7, 3); ctx.fill();
+
+    ctx.fillStyle = body;
+    rr(-27, -64, 54, 26, 11); fo();
+
+    if (isSnowCab) {
+      ctx.fillStyle = '#f4faff';
+      rr(-24, -67, 48, 7, 4); ctx.fill();
+    }
+
+    if (acc === 'acc:stripes') {
+      ctx.fillStyle = '#ff5a4e';
+      ctx.fillRect(-9, -63, 4, 48);
+      ctx.fillRect(5, -63, 4, 48);
+    }
+
+    if (acc === 'acc:thruster') {
+      ctx.fillStyle = '#5a638a';
+      rr(-34, -44, 10, 16, 3); fo();
+      rr(24, -44, 10, 16, 3); fo();
+    }
+
+    ctx.fillStyle = '#bfe9ff';
+    rr(-20, -59, 40, 17, 6);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#d8e0ec';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-21, -65);
+    ctx.lineTo(21, -65);
+    ctx.stroke();
+    [-12, 0, 12].forEach(function (lx) {
+      ctx.fillStyle = '#fff3a1';
+      ctx.beginPath();
+      ctx.arc(lx, -66, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#ff2d55';
+    rr(-31, -35, 13, 9, 3); ctx.fill(); ctx.stroke();
+    rr(18, -35, 13, 9, 3); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#fff8e1';
+    rr(-10, -31, 20, 10, 2.5); ctx.fill(); ctx.stroke();
+
+    if (acc === 'acc:spoiler') {
+      ctx.fillStyle = INK;
+      ctx.fillRect(-24, -46, 5, 7);
+      ctx.fillRect(19, -46, 5, 7);
+      ctx.fillStyle = '#ffd23f';
+      rr(-35, -52, 70, 8, 3); fo();
+    }
+    if (acc === 'acc:flag') {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(25, -42); ctx.lineTo(25, -82); ctx.stroke();
+      ctx.fillStyle = '#0072ce'; ctx.fillRect(25, -82, 24, 5);
+      ctx.fillStyle = '#111'; ctx.fillRect(25, -77, 24, 5);
+      ctx.fillStyle = '#fff'; ctx.fillRect(25, -72, 24, 5);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(25, -82, 24, 15);
+    }
+    if (player) {
+      var fl = Math.sin(t0 * 12) * 0.25;
+      var sw = Math.sin(t0 * 16) * 5;
+      ctx.fillStyle = scarfFill(curEq.scarf);
+      ctx.beginPath();
+      ctx.moveTo(-13, -52); ctx.lineTo(13, -52);
+      ctx.lineTo(32 + sw, -44); ctx.lineTo(10 + sw, -38); ctx.lineTo(10, -47);
+      ctx.closePath(); fo();
+
+      ctx.fillStyle = INK;
+      ctx.save(); ctx.translate(-18, -68); ctx.rotate(0.25 + fl * 0.5);
+      ctx.beginPath(); ctx.ellipse(0, 7, 6.5, 15, 0, 0, 7); ctx.fill(); ctx.restore();
+
+      ctx.save(); ctx.translate(18, -68); ctx.rotate(-0.25 - fl * 0.5);
+      ctx.beginPath(); ctx.ellipse(0, 7, 6.5, 15, 0, 0, 7); ctx.fill(); ctx.restore();
+
+      ctx.save();
+      ctx.translate(0, -72);
+      ctx.scale(1.08, 1.08);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, 7); fo();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(7, -6, 4, 0, 7); ctx.fill();
+      drawHat(curEq.hat, false);
+      ctx.restore();
+    }
+  }
+
+  function drawPlayer() {
+    var bob = Math.sin(t0 * (flightAltitude > 0.2 ? 9 : 20)) * (flightAltitude > 0.2 ? 3.2 : 1.2);
+    ctx.save();
+    ctx.translate(W / 2 + carLat * rw, getPlayerScreenY() + bob);
+    var k = rw / 190 * (1 + flightAltitude * 0.08);
+    ctx.scale(k, k);
+    rearCar(carHex(), true, Math.max(-0.32, Math.min(0.32, vel * 0.1 + currentCurve * 0.05)), flightAltitude);
+    ctx.restore();
+  }
+
+  // Poe eelvaate joonistamine (koer eestvaates / sõiduk ja kosmos)
+  function getPreviewSpaceMode() {
+    if (pvEnvOverride === 'space') return true;
+    if (pvEnvOverride === 'ground') return false;
+    return tab === 'space' || flightPhase === 'space';
+  }
+
+  function drawPreviewBg(c, isSpace) {
+    if (isSpace) {
+      var sg = c.createRadialGradient(176, 140, 16, 176, 176, 190);
+      sg.addColorStop(0, '#271352');
+      sg.addColorStop(0.55, '#0b1236');
+      sg.addColorStop(1, '#030512');
+      c.fillStyle = sg;
+      c.fillRect(0, 0, 352, 352);
+      for (var i = 0; i < 28; i++) {
+        var sx = ((i * 67 + Math.sin(t0 + i) * 6) % 330) + 11;
+        var sy = ((i * 43 + t0 * 14) % 330) + 11;
+        c.fillStyle = i % 4 === 0 ? '#8de5ff' : '#ffffff';
+        c.beginPath();
+        c.arc(sx, sy, (i % 3) * 0.6 + 0.9, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else {
+      var hg = c.createLinearGradient(0, 0, 0, 352);
+      hg.addColorStop(0, '#091438');
+      hg.addColorStop(0.58, '#2b438a');
+      hg.addColorStop(0.76, '#6e8ec4');
+      hg.addColorStop(0.76, '#dcebf7');
+      hg.addColorStop(1, '#b8d4ec');
+      c.fillStyle = hg;
+      c.fillRect(0, 0, 352, 352);
+      for (var j = 0; j < 10; j++) {
+        var lx = ((j * 39 + 12) % 330) + 11;
+        var ly = 264 + (j % 2) * 5;
+        c.fillStyle = LC[j % 5];
+        c.beginPath();
+        c.arc(lx, ly, 3, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+  }
+
+  function drawFront() {
+    var c = pvCtx;
+    var old = ctx, oldLW = LW;
+    var curEq = activeEq();
+    var isSpace = getPreviewSpaceMode();
+    ctx = c;
+    c.clearRect(0, 0, 352, 352);
+    drawPreviewBg(c, isSpace);
+
+    var sway = Math.sin(t0 * 2.3) * 1.4 + pvYaw * 4.5;
+    c.save();
+    c.translate(176 + sway, 174 + Math.cos(t0 * 2.3) * 1.8);
+    c.scale(7.2, 7.2);
+    LW = 3 / 7.2;
+
+    if (curEq.aura === 'aura:starburst' || curEq.aura === 'aura:aurora') {
+      drawAuraEffect(curEq.aura, 0.34);
+    }
+
+    c.fillStyle = INK;
+    c.save(); c.translate(-15, 4); c.rotate(0.12 + Math.sin(t0 * 3) * 0.05);
+    c.beginPath(); c.ellipse(0, 0, 5.5, 13, 0, 0, 7); c.fill(); c.restore();
+
+    c.save(); c.translate(15, 4); c.rotate(-0.12 - Math.sin(t0 * 3) * 0.05);
+    c.beginPath(); c.ellipse(0, 0, 5.5, 13, 0, 0, 7); c.fill(); c.restore();
+
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(0, 0, 16, 0, 7); fo();
+    c.beginPath(); c.ellipse(0, 7, 9, 7, 0, 0, 7); fo();
+
+    c.fillStyle = INK;
+    c.beginPath(); c.arc(-7, 0, 4.6, 0, 7); c.fill();
+    c.beginPath(); c.arc(-6, 0, 1.9, 0, 7); c.arc(6, 0, 1.9, 0, 7); c.fill();
+
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(-5.5, -0.6, 0.6, 0, 7); c.arc(6.5, -0.6, 0.6, 0, 7); c.fill();
+
+    c.fillStyle = INK;
+    c.beginPath(); c.ellipse(0, 3.5, 4, 3, 0, 0, 7); c.fill();
+
+    c.strokeStyle = INK;
+    c.lineWidth = LW;
+    c.beginPath(); c.arc(0, 7.5, 5, 0.25, Math.PI - 0.25); c.stroke();
+
+    var pant = Math.abs(Math.sin(t0 * 3.5));
+    c.fillStyle = '#ff7a9c';
+    c.beginPath(); c.ellipse(2, 13, 2.2, 2.4 + pant * 1.3, 0, 0, 7); fo();
+
+    var scarfWave = Math.sin(t0 * 7) * 2.2;
+    c.fillStyle = scarfFill(curEq.scarf);
+    rr(-12, 14, 24, 6, 3); fo();
+    rr(3, 16 + scarfWave * 0.35, 6.5, 12, 2); fo();
+
+    drawHat(curEq.hat, true);
+    c.restore();
+    ctx = old;
+    LW = oldLW;
+  }
+
+  function drawCarPrev() {
+    var c = pvCtx;
+    var old = ctx, oldLW = LW;
+    var isSpace = getPreviewSpaceMode();
+    ctx = c;
+    c.clearRect(0, 0, 352, 352);
+    drawPreviewBg(c, isSpace);
+
+    var hoverY = isSpace ? (278 + Math.sin(t0 * 3.2) * 8) : (286 + Math.sin(t0 * 4) * 1.5);
+    c.save();
+    c.translate(176, hoverY);
+    c.scale(2.25, 2.25);
+    LW = 3 / 2.25;
+    rearCar(carHex(), true, pvYaw * 0.25, isSpace ? 0.85 : 0);
+    c.restore();
+    ctx = old;
+    LW = oldLW;
+  }
+
+  function drawPrev() {
+    if (tab === 'dog') drawFront();
+    else drawCarPrev();
+  }
+
+  var pvAnimRaf = 0;
+  function pvLoop() {
+    if (!$('shop').classList.contains('hide')) {
+      if (!pvDrag) pvYaw *= 0.92;
+      drawPrev();
+      pvAnimRaf = requestAnimationFrame(pvLoop);
+    } else {
+      pvAnimRaf = 0;
+    }
+  }
+
+  pvCv.addEventListener('pointerdown', function (e) {
+    pvDrag = true;
+    pvLastX = e.clientX;
+    try { pvCv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  pvCv.addEventListener('pointermove', function (e) {
+    if (!pvDrag) return;
+    var dx = e.clientX - pvLastX;
+    pvLastX = e.clientX;
+    pvYaw = Math.max(-1.2, Math.min(1.2, pvYaw + dx * 0.02));
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) {
+    pvCv.addEventListener(n, function () { pvDrag = false; });
+  });
+
+  $('pvEnvBtn').addEventListener('click', function () {
+    if (pvEnvOverride === null) pvEnvOverride = 'space';
+    else if (pvEnvOverride === 'space') pvEnvOverride = 'ground';
+    else pvEnvOverride = null;
+    $('pvEnvBtn').textContent = pvEnvOverride === 'space'
+      ? '🌌 Taust: Kosmos'
+      : pvEnvOverride === 'ground'
+        ? '❄️ Taust: Hiiumaa'
+        : '🌌 Taust: Auto';
+    sfx.equip();
+    drawPrev();
+  });
+
+  $('pvBest').addEventListener('click', function () {
+    clearTryOn();
+    var changed = false;
+    var slots = ['hat', 'scarf', 'carc', 'acc', 'trail', 'aura', 'boost'];
+    slots.forEach(function (sl) {
+      var ownedForSlot = ITEMS.filter(function (it) { return it.slot === sl && own[it.id]; });
+      if (ownedForSlot.length > 0) {
+        var bestItem = ownedForSlot[ownedForSlot.length - 1];
+        if (eq[sl] !== bestItem.id) {
+          eq[sl] = bestItem.id;
+          changed = true;
+        }
+      }
+    });
+    sv('muki-eq', eq);
+    refreshMaxEnergy();
+    updateFlightHud();
+    if (changed) {
+      sfx.equip();
+      shopToast.textContent = 'Panid kõik oma parimad olemasolevad esemed selga!';
+    } else {
+      shopToast.textContent = 'Sul on juba parimad olemasolevad esemed seljas!';
+    }
+    buildShop();
+    drawPrev();
+    if (!running) drawAll();
+  });
+
+  function updateTryBar() {
+    var bar = $('tryBar');
+    var triedSlots = Object.keys(tryOn).filter(function (k) { return !!tryOn[k]; });
+    if (triedSlots.length === 0) {
+      bar.classList.add('hide');
+      return;
+    }
+    bar.classList.remove('hide');
+    var names = triedSlots.map(function (sl) {
+      var it = findItemById(tryOn[sl]);
+      return it ? it.name : sl;
+    });
+    var unownedCost = 0;
+    triedSlots.forEach(function (sl) {
+      var it = findItemById(tryOn[sl]);
+      if (it && !own[it.id]) unownedCost += it.price;
+    });
+    $('tryBarText').textContent = '🧪 Proovis: ' + names.join(', ') + (unownedCost > 0 ? ' (' + unownedCost + ' 🎁)' : ' (olemas)');
+    $('buyTriedBtn').textContent = unownedCost > 0 ? 'Osta ja jäta (' + unownedCost + ' 🎁)' : 'Jäta selga';
+    $('buyTriedBtn').disabled = gifts < unownedCost;
+  }
+
+  $('buyTriedBtn').addEventListener('click', function () {
+    var triedSlots = Object.keys(tryOn).filter(function (k) { return !!tryOn[k]; });
+    if (triedSlots.length === 0) return;
+
+    var needed = 0;
+    triedSlots.forEach(function (sl) {
+      var it = findItemById(tryOn[sl]);
+      if (it && !own[it.id]) needed += it.price;
+    });
+    if (gifts < needed) {
+      shopToast.textContent = 'Kingitusi napib! Kogu neid teel/kosmoses või võta proovipakk.';
+      return;
+    }
+
+    var spentAny = false;
+    triedSlots.forEach(function (sl) {
+      var it = findItemById(tryOn[sl]);
+      if (!it) return;
+      if (!own[it.id]) {
+        gifts -= it.price;
+        own[it.id] = 1;
+        spentAny = true;
+      }
+      eq[sl] = it.id;
+      tryOn[sl] = null;
+    });
+
+    if (spentAny) {
+      sv('muki-own', own);
+      saveG();
+      sfx.buy();
+      shopToast.textContent = 'Ostsid ja jätsid proovitud esemed selga!';
+    } else {
+      sfx.equip();
+      shopToast.textContent = 'Jätsid proovitud esemed püsivalt selga!';
+    }
+    sv('muki-eq', eq);
+    refreshMaxEnergy();
+    updateFlightHud();
+    buildShop();
+    drawPrev();
+    if (!running) drawAll();
+  });
+
+  $('clearTryBtn').addEventListener('click', function () {
+    clearTryOn();
+    refreshMaxEnergy();
+    updateFlightHud();
+    sfx.steer();
+    shopToast.textContent = 'Tühistasid ajutise proovimise. Tagasi püsivaliku juures.';
+    buildShop();
+    drawPrev();
+    if (!running) drawAll();
+  });
+
+  $('bonusGiftBtn').addEventListener('click', function () {
+    gifts += 5;
+    saveG();
+    sfx.gift();
+    shopToast.textContent = 'Lisati +5 🎁 proovikingitust! Nüüd saad poest asju proovida ja osta.';
+    buildShop();
+  });
+
+  function buildShop() {
+    $('bank').textContent = 'Sul on ' + gifts + ' 🎁';
+    $('tabDog').classList.toggle('sel', tab === 'dog');
+    $('tabCar').classList.toggle('sel', tab === 'car');
+    $('tabSpace').classList.toggle('sel', tab === 'space');
+    updateTryBar();
+
+    var l = $('list');
+    l.innerHTML = '';
+    var cur = '';
+    var slots = tab === 'dog'
+      ? ['hat', 'scarf']
+      : tab === 'car'
+        ? ['carc', 'acc']
+        : ['trail', 'aura', 'boost'];
+
+    ITEMS.forEach(function (it) {
+      if (slots.indexOf(it.slot) < 0) return;
+      if (it.slot !== cur) {
+        cur = it.slot;
+        var h = document.createElement('h2');
+        var titleSpan = document.createElement('span');
+        titleSpan.textContent = HEAD[cur];
+        var tagSpan = document.createElement('span');
+        tagSpan.className = 'sec-tag';
+        var countInSlot = ITEMS.filter(function (x) { return x.slot === cur && own[x.id]; }).length;
+        var totalInSlot = ITEMS.filter(function (x) { return x.slot === cur; }).length;
+        tagSpan.textContent = countInSlot + '/' + totalInSlot;
+        h.appendChild(titleSpan);
+        h.appendChild(tagSpan);
+        l.appendChild(h);
+      }
+
+      var trying = tryOn[it.slot] === it.id;
+      var worn = !trying && eq[it.slot] === it.id && !tryOn[it.slot];
+      var has = !!own[it.id];
+
+      var r = document.createElement('div');
+      r.className = 'row' + (worn ? ' is-worn' : '') + (trying ? ' is-trying' : '');
+
+      var meta = document.createElement('div');
+      meta.className = 'item-meta';
+
+      var n = document.createElement('span');
+      if (it.hex) {
+        var sw = document.createElement('i');
+        sw.className = 'sw';
+        sw.style.background = it.hex;
+        n.appendChild(sw);
+      }
+      n.appendChild(document.createTextNode(it.name));
+      if (trying) {
+        var badge = document.createElement('span');
+        badge.className = 'try-badge';
+        badge.textContent = 'Proovis';
+        n.appendChild(badge);
+      }
+      meta.appendChild(n);
+
+      if (it.tip) {
+        var sub = document.createElement('span');
+        sub.className = 'item-sub';
+        sub.textContent = it.tip;
+        meta.appendChild(sub);
+      }
+
+      var actions = document.createElement('div');
+      actions.className = 'row-actions';
+
+      if (!worn) {
+        var tryBtn = document.createElement('button');
+        tryBtn.type = 'button';
+        tryBtn.className = trying ? 'mini sel' : 'mini alt';
+        tryBtn.textContent = trying ? 'Proovis ✓' : 'Proovi';
+        tryBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (trying) {
+            tryOn[it.slot] = null;
+            shopToast.textContent = 'Lõpetasid eseme "' + it.name + '" proovimise.';
+          } else {
+            tryOn[it.slot] = it.id;
+            shopToast.textContent = 'Proovid eset "' + it.name + '"! Vajuta "Osta" või "Kinnita" kui meeldib.';
+          }
+          refreshMaxEnergy();
+          updateFlightHud();
+          sfx.equip();
+          buildShop();
+          drawPrev();
+          if (!running) drawAll();
+        });
+        actions.appendChild(tryBtn);
+      }
+
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = worn ? 'Seljas ✓' : has ? 'Vali' : 'Osta ' + it.price + ' 🎁';
+      b.disabled = worn || (!has && gifts < it.price);
+
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!has) {
+          if (gifts < it.price) return;
+          gifts -= it.price;
+          own[it.id] = 1;
+          sv('muki-own', own);
+          saveG();
+          eq[it.slot] = it.id;
+          tryOn[it.slot] = null;
+          sv('muki-eq', eq);
+          refreshMaxEnergy();
+          updateFlightHud();
+          sfx.buy();
+          shopToast.textContent = 'Ostsid ja panid selga: ' + it.name + '!';
+        } else {
+          eq[it.slot] = it.id;
+          tryOn[it.slot] = null;
+          sv('muki-eq', eq);
+          refreshMaxEnergy();
+          updateFlightHud();
+          sfx.equip();
+          shopToast.textContent = 'Valisid: ' + it.name;
+        }
+        buildShop();
+        drawPrev();
+        if (!running) drawAll();
+      });
+
+      r.addEventListener('click', function () {
+        if (worn) return;
+        tryOn[it.slot] = trying ? null : it.id;
+        refreshMaxEnergy();
+        updateFlightHud();
+        sfx.equip();
+        shopToast.textContent = tryOn[it.slot]
+          ? 'Proovid eset "' + it.name + '"!'
+          : 'Lõpetasid eseme "' + it.name + '" proovimise.';
+        buildShop();
+        drawPrev();
+        if (!running) drawAll();
+      });
+
+      actions.appendChild(b);
+      r.appendChild(meta);
+      r.appendChild(actions);
+      l.appendChild(r);
+    });
+  }
+
+  function openShop(f) {
+    from = f;
+    pvEnvOverride = null;
+    $('pvEnvBtn').textContent = '🌌 Taust: Auto';
+    clearTryOn();
+    refreshMaxEnergy();
+    updateFlightHud();
+    shopToast.textContent = 'Vajuta "Proovi" või real, et enne ostmist eset selga proovida!';
+    show('shop');
+    buildShop();
+    drawPrev();
+    if (!pvAnimRaf) {
+      pvAnimRaf = requestAnimationFrame(pvLoop);
+    }
+  }
+
+  $('shopA').addEventListener('click', function () { openShop('ov'); });
+  $('shopB').addEventListener('click', function () { openShop('pz'); });
+  $('tabDog').addEventListener('click', function () { tab = 'dog'; sfx.equip(); buildShop(); drawPrev(); });
+  $('tabCar').addEventListener('click', function () { tab = 'car'; sfx.equip(); buildShop(); drawPrev(); });
+  $('tabSpace').addEventListener('click', function () { tab = 'space'; sfx.equip(); buildShop(); drawPrev(); });
+  $('back').addEventListener('click', function () {
+    clearTryOn();
+    refreshMaxEnergy();
+    updateFlightHud();
+    show(from);
+    if (!running) drawAll();
+  });
+
+  // Algseis enne esimest joonistamist
+  refreshMaxEnergy();
+  lane = 1;
+  target = 0;
+  carLat = 0;
+  vel = 0;
+  obs = [];
+  parts = [];
+  spaceItems = [];
+  initSpaceDust();
+  dist = 0;
+  off = 0;
+  roadPos = 2200;
+  currentCurve = curvatureAtWorldPos(roadPos);
+  flightPhase = 'ground';
+  flightAltitude = 0;
+  flightEnergy = 0;
+  updateFlightHud();
+  seedDeco();
+  resize();
+})();
+</script>
+</body>
+</html>
